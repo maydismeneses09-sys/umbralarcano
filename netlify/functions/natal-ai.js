@@ -200,7 +200,7 @@ async function handleBasicReading({ payload, profile, startedAt }) {
   const interpretacion = await saveNatalInterpretation({
     consultaId: consulta.id,
     proveedorIa: "local",
-    modelo: "calumira_natal_basico_v3",
+    modelo: "calumira_natal_basico_v4",
     prompt:
       "Lectura natal básica generada con reglas simbólicas locales, tono Calumira y respuesta al enfoque del consultante.",
     respuesta: texto,
@@ -217,7 +217,7 @@ async function handleBasicReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_basic_generated_v3",
+    etapa: "natal_basic_generated_v4",
     consulta_id: consulta.id,
     tipo_lectura: "basica",
     natal: publicNatalProfile(profile),
@@ -261,6 +261,11 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       pago_id: pago.id,
       paypal_order_id: payload.paypal_order_id,
       signo_solar: profile.signo.name,
+      regente: profile.signo.ruler,
+      elemento: profile.signo.element,
+      modalidad: profile.signo.modality,
+      polaridad: profile.signo.polarity,
+      casa_natural: profile.signo.naturalHouse,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
       pregunta: payload.pregunta || null,
@@ -276,7 +281,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_deep_generated_v1",
+    etapa: "natal_deep_generated_v2",
     consulta_id: consulta.id,
     tipo_lectura: "profundo",
     producto_id: PRODUCTO_NATAL,
@@ -376,7 +381,7 @@ async function saveNatalConsulta({
 
     datos: {
       perfil: profile,
-      version: "calumira_natal_v3",
+      version: "calumira_natal_v4",
     },
   };
 
@@ -483,13 +488,13 @@ async function callGroq(prompt) {
       },
       body: JSON.stringify({
         model: CONFIG.groqModel,
-        temperature: 0.72,
-        max_tokens: 1900,
+        temperature: 0.68,
+        max_tokens: 2800,
         messages: [
           {
             role: "system",
             content:
-              "Eres el motor simbólico de Calumira. Escribes en español, con tono claro, profundo, sobrio y orientador. Respondes el enfoque concreto de la persona sin inventar hechos verificables ni afirmar destinos absolutos. No das asesoría médica, legal, financiera ni psicológica. No mencionas sistemas internos, IA, Groq, Supabase ni PayPal.",
+              "Eres el motor astrológico simbólico de Calumira. Escribes en español con tono profundo, claro, elegante y directo. Tu estilo no es académico ni genérico. No usas frases vacías como 'sigue tu corazón', 'parece que', 'podemos ver', 'querida' o 'conecta con los demás' de forma repetitiva. Respondes el enfoque concreto de la persona sin inventar hechos verificables ni afirmar destinos absolutos. No das asesoría médica, legal, financiera ni psicológica. No mencionas sistemas internos, IA, Groq, Supabase ni PayPal.",
           },
           {
             role: "user",
@@ -557,6 +562,9 @@ function publicNatalProfile(profile) {
     simbolo: profile.signo.symbol,
     elemento: profile.signo.element,
     modalidad: profile.signo.modality,
+    regente: profile.signo.ruler,
+    polaridad: profile.signo.polarity,
+    casa_natural: profile.signo.naturalHouse,
     numero_vida: profile.numerologia.numeroVida,
     numero_anio_personal: profile.numerologia.anioPersonal,
   };
@@ -577,7 +585,7 @@ function buildBasicNatalText(payload, profile) {
 
   return `Visión inicial de ${profile.nombre}
 
-Tu energía solar se expresa a través de ${signo.name} ${signo.symbol}: elemento ${signo.element.toLowerCase()}, modalidad ${signo.modality.toLowerCase()}, una forma particular de mirar, sentir y decidir.
+Tu energía solar se expresa a través de ${signo.name} ${signo.symbol}: elemento ${signo.element.toLowerCase()}, modalidad ${signo.modality.toLowerCase()}, regencia de ${signo.ruler} y una forma particular de mirar, sentir y decidir.
 
 ${signo.basic}
 
@@ -693,6 +701,11 @@ function buildDeepNatalPrompt(payload, profile) {
   return `
 Genera un Análisis Natal Profundo para Calumira.
 
+IMPORTANTE:
+Esto es una lectura astrológica simbólica basada en signo solar, elemento, modalidad, regente simbólico, casa natural del signo, polaridad y numerología complementaria.
+No afirmes que calculaste ascendente, casas reales, grados exactos, Luna exacta ni posiciones planetarias completas.
+No expliques esta limitación dentro de la lectura. Solo evita afirmar cálculos que no existen.
+
 Datos de nacimiento:
 - Nombre: ${profile.nombre}
 - Fecha de nacimiento: ${payload.fecha_nacimiento}
@@ -700,76 +713,97 @@ Datos de nacimiento:
 - Lugar de nacimiento: ${payload.lugar_nacimiento || "No indicado"}
 - Pregunta o enfoque personal: ${payload.pregunta || "No indicado"}
 
-Base simbólica calculada:
-- Signo solar aproximado: ${signo.name}
+Base astrológica simbólica:
+- Signo solar: ${signo.name}
 - Símbolo: ${signo.symbol}
 - Elemento: ${signo.element}
 - Modalidad: ${signo.modality}
-- Número de vida: ${numerologia.numeroVida}
-- Año personal actual: ${numerologia.anioPersonal}
+- Polaridad: ${signo.polarity}
+- Regente tradicional/moderno: ${signo.ruler}
+- Casa natural asociada: ${signo.naturalHouse}
+- Arquetipo central: ${signo.archetype}
+- Don principal: ${signo.gift}
+- Sombra principal: ${signo.shadow}
+- Amor y vínculos: ${signo.love}
+- Deseo, acción y conflicto: ${signo.mars}
+- Vocación simbólica: ${signo.vocation}
+- Karma simbólico: ${signo.karma}
+- Medicina del signo: ${signo.medicine}
 
-Instrucciones:
-Escribe una lectura profunda, directa y útil para la persona.
-Responde de forma clara el enfoque personal indicado, sin evadirlo.
+Base numerológica complementaria:
+- Número de vida: ${numerologia.numeroVida}
+- Lectura del número de vida: ${getLifePathMeaning(numerologia.numeroVida)}
+- Año personal actual: ${numerologia.anioPersonal}
+- Lectura del año personal: ${getPersonalYearMeaning(numerologia.anioPersonal)}
+
+Tono:
+Escribe como Calumira: profundo, sobrio, elegante, directo y útil.
+No escribas como informe académico.
+No escribas como horóscopo genérico.
+No repitas constantemente el signo, el elemento o el número de vida.
+No uses relleno espiritual.
+No uses “querida”, “parece que”, “podemos ver”, “es importante que” de forma repetitiva.
+No uses frases tipo “sigue tu corazón” salvo que esté muy bien contextualizada.
 Habla en segunda persona: tú, tu, te.
-No uses "nosotros", "podemos", "en este espacio" ni frases genéricas de relleno.
+Cada sección debe aportar algo nuevo.
+
+Reglas:
 No afirmes destino fijo ni predicciones absolutas.
 No prometas nombres exactos, fechas exactas, matrimonio seguro, embarazo, muerte, enfermedad, riqueza ni hechos verificables que no puedan saberse.
-No digas que calculaste casas, grados exactos, ascendente o luna exacta.
-Puedes trabajar con la hora y el lugar como contexto simbólico, pero no como cálculo astronómico exacto.
-No menciones IA, sistemas, bases de datos, PayPal ni tecnología.
 No des consejos médicos, legales, financieros ni psicológicos.
 No uses terror, amenaza, culpa ni fatalismo al hablar de karma.
-"Karma" debe entenderse como patrón repetitivo, aprendizaje, tendencia heredada o dinámica que la persona puede observar y transformar.
+“Karma” debe entenderse como patrón repetitivo, memoria emocional, aprendizaje o dinámica que puede observarse y transformarse.
+No menciones IA, sistemas, bases de datos, PayPal ni tecnología.
 
-Si el enfoque trata sobre amor, pareja, matrimonio, "con quién me voy a casar", vínculos o futuro sentimental:
+Si el enfoque trata sobre amor, pareja, matrimonio, “con quién me voy a casar”, vínculos o futuro sentimental:
 - No inventes una persona específica.
 - No prometas matrimonio.
-- Interpreta el tipo de vínculo que la persona tiende a atraer.
-- Explica qué señales buscar.
-- Explica qué patrón afectivo debe revisar.
-- Da una orientación clara sobre madurez, reciprocidad, coherencia y elección consciente.
+- Describe el tipo de vínculo compatible con el mapa.
+- Describe señales de madurez afectiva.
+- Describe patrones de elección que debe revisar.
+- Da orientación clara sobre reciprocidad, coherencia y elección consciente.
 
-Extensión aproximada:
-900 a 1300 palabras.
+Extensión:
+1300 a 1700 palabras.
+El cierre debe estar completo. No termines con frases abiertas.
 
 Estructura obligatoria:
 
 1. Apertura del mapa
-Breve introducción personalizada.
+Abre con una lectura breve del clima natal. No uses “querida”. No uses “podemos ver”.
 
-2. Núcleo solar
-Interpreta el signo solar, elemento y modalidad.
+2. Núcleo solar y arquetipo
+Interpreta el signo solar como arquetipo central, incluyendo elemento, modalidad, polaridad y regente. Debe sonar astrológico.
 
-3. Respuesta al enfoque personal
-Responde directamente la pregunta o tema indicado por la persona.
+3. Regente, sombra y medicina del signo
+Explica cómo opera el regente, cuál es la sombra y cuál es la medicina interna del signo.
 
-4. Misión personal
-Explica qué tipo de camino vital parece abrirse desde esta combinación simbólica.
+4. Respuesta al enfoque personal
+Responde directamente el enfoque indicado por la persona. No lo dejes para el final.
 
-5. Numerología de vida
-Interpreta el número de vida y cómo complementa el signo solar.
+5. Misión personal
+Explica misión desde signo, regente, casa natural y número de vida. Que sea específico, no motivacional genérico.
 
-6. Propósito y talentos
-Describe dones, fortalezas, capacidades naturales y forma de aportar.
+6. Numerología integrada
+Interpreta el número de vida como complemento, no como centro de toda la lectura.
 
-7. Amor y vínculos
-Orienta sobre patrones afectivos, forma de amar, necesidades y aprendizajes en relaciones.
+7. Amor, deseo y vínculos
+Trabaja amor desde el arquetipo del signo, Venus simbólica, Marte simbólico, deseo, intimidad, límites y elección.
 
 8. Karma y patrones repetitivos
-Habla de tensiones, repeticiones, bloqueos o aprendizajes sin afirmar condenas ni destinos fijos.
+Describe patrones repetitivos, lealtades invisibles, sombra emocional y aprendizaje. Sin fatalismo.
 
 9. Trabajo, vocación y dirección
-Da orientación simbólica sobre trabajo, vocación, estilo de avance y decisiones.
+Trabaja vocación desde la casa natural asociada, talentos, estilo de poder personal y forma de construir camino.
 
 10. Ciclo actual
-Interpreta el año personal actual como clima de etapa.
+Interpreta el año personal actual y relaciónalo con el momento vital.
 
 11. Orientación práctica
-Da 5 recomendaciones concretas y sobrias.
+Da 5 recomendaciones concretas, profundas y no genéricas. Cada recomendación debe tener una frase explicativa.
 
-12. Cierre simbólico
-Cierra con un mensaje poderoso, claro y accionable para la persona.
+12. Cierre del mapa
+Cierra con 4 a 6 frases completas, con fuerza y dirección. No dejes frases cortadas.
 `.trim();
 }
 
@@ -824,31 +858,187 @@ function getSunSign(dateValue) {
 }
 
 function signData(name, symbol, element, modality) {
-  const basics = {
-    Aries:
-      "Tu energía busca iniciar, decidir y abrir camino. Hay impulso, valentía y necesidad de actuar con dirección.",
-    Tauro:
-      "Tu energía busca construir estabilidad, seguridad y valor propio. Hay capacidad de sostener procesos y volver real lo que deseas.",
-    Géminis:
-      "Tu energía busca comprender, comunicar y conectar ideas. Hay curiosidad, agilidad mental y necesidad de movimiento.",
-    Cáncer:
-      "Tu energía busca cuidar, sentir y proteger lo importante. Hay memoria emocional, sensibilidad y profundidad vincular.",
-    Leo:
-      "Tu energía busca crear, expresar y liderar desde el corazón. Hay brillo, presencia y necesidad de autenticidad.",
-    Virgo:
-      "Tu energía busca ordenar, mejorar y volver útil lo complejo. Hay análisis, precisión y sentido de servicio.",
-    Libra:
-      "Tu energía busca armonía, belleza y equilibrio en los vínculos. Hay sensibilidad para acuerdos, justicia y proporción.",
-    Escorpio:
-      "Tu energía busca profundidad, transformación y verdad emocional. Hay intensidad, intuición y capacidad de renacer.",
-    Sagitario:
-      "Tu energía busca expansión, sentido y libertad. Hay visión, búsqueda espiritual y necesidad de horizonte.",
-    Capricornio:
-      "Tu energía busca estructura, madurez y construcción a largo plazo. Hay disciplina, enfoque y deseo de logro.",
-    Acuario:
-      "Tu energía busca libertad, visión y autenticidad. Hay pensamiento propio, diferencia y orientación hacia el futuro.",
-    Piscis:
-      "Tu energía busca sensibilidad, intuición y conexión con lo invisible. Hay imaginación, empatía y mundo interno amplio.",
+  const data = {
+    Aries: {
+      ruler: "Marte",
+      polarity: "Yang / activa",
+      naturalHouse: "Casa I: identidad, impulso, inicio",
+      archetype: "la chispa que abre camino",
+      gift: "iniciativa, valentía y capacidad de decisión",
+      shadow: "impulsividad, prisa, reacción antes de escuchar",
+      love: "necesita vínculos vivos, francos y con deseo; se apaga en relaciones tibias o pasivas",
+      mars: "actúa rápido, defiende lo suyo y aprende a convertir rabia en dirección",
+      vocation: "liderazgo, emprendimiento, proyectos de inicio, acción y autonomía",
+      karma: "aprender a actuar sin atropellarse ni confundir deseo con urgencia",
+      medicine: "pausar antes de atacar, elegir batallas y sostener lo que inicia",
+      basic:
+        "Tu energía busca iniciar, decidir y abrir camino. Hay impulso, valentía y necesidad de actuar con dirección.",
+    },
+    Tauro: {
+      ruler: "Venus",
+      polarity: "Yin / receptiva",
+      naturalHouse: "Casa II: valor propio, recursos, cuerpo y seguridad",
+      archetype: "la raíz que sostiene y materializa",
+      gift: "constancia, sensualidad, paciencia y capacidad de construir valor",
+      shadow: "apego, resistencia al cambio, comodidad que se vuelve encierro",
+      love: "necesita presencia, lealtad, contacto y estabilidad emocional",
+      mars: "avanza lento pero con fuerza; cuando decide, difícilmente retrocede",
+      vocation: "recursos, belleza, diseño, finanzas, tierra, bienestar, construcción estable",
+      karma: "aprender a no confundir seguridad con inmovilidad",
+      medicine: "soltar lo que pesa, confiar en el cambio y valorar el propio cuerpo",
+      basic:
+        "Tu energía busca construir estabilidad, seguridad y valor propio. Hay capacidad de sostener procesos y volver real lo que deseas.",
+    },
+    Géminis: {
+      ruler: "Mercurio",
+      polarity: "Yang / activa",
+      naturalHouse: "Casa III: mente, palabra, aprendizaje y entorno cercano",
+      archetype: "el mensajero que conecta mundos",
+      gift: "comunicación, curiosidad, rapidez mental y adaptabilidad",
+      shadow: "dispersión, evasión emocional, exceso de pensamiento",
+      love: "necesita conversación, juego mental, libertad y movimiento",
+      mars: "actúa desde la palabra; puede discutir antes de sentir",
+      vocation: "comunicación, docencia, escritura, ventas, redes, análisis, mediación",
+      karma: "aprender a profundizar sin escapar hacia otra idea",
+      medicine: "escuchar el cuerpo, ordenar la mente y decir la verdad simple",
+      basic:
+        "Tu energía busca comprender, comunicar y conectar ideas. Hay curiosidad, agilidad mental y necesidad de movimiento.",
+    },
+    Cáncer: {
+      ruler: "Luna",
+      polarity: "Yin / receptiva",
+      naturalHouse: "Casa IV: raíces, hogar, memoria emocional y pertenencia",
+      archetype: "la guardiana de la memoria y el refugio",
+      gift: "intuición, cuidado, sensibilidad y protección",
+      shadow: "apego emocional, nostalgia, miedo a salir de la coraza",
+      love: "necesita ternura, seguridad emocional y pertenencia real",
+      mars: "actúa desde la emoción; protege fuerte cuando siente amenaza",
+      vocation: "cuidado, hogar, nutrición, historia, acompañamiento, memoria, familia",
+      karma: "aprender a cuidar sin cargar con todo",
+      medicine: "crear hogar interno y no vivir atada al pasado",
+      basic:
+        "Tu energía busca cuidar, sentir y proteger lo importante. Hay memoria emocional, sensibilidad y profundidad vincular.",
+    },
+    Leo: {
+      ruler: "Sol",
+      polarity: "Yang / activa",
+      naturalHouse: "Casa V: creatividad, brillo, expresión y deseo vital",
+      archetype: "el corazón que crea y se atreve a brillar",
+      gift: "presencia, generosidad, creatividad y liderazgo cálido",
+      shadow: "orgullo, necesidad de reconocimiento, dramatización",
+      love: "necesita admiración, juego, lealtad y expresión afectiva visible",
+      mars: "actúa desde el deseo de crear, proteger y ser visto",
+      vocation: "arte, liderazgo, enseñanza creativa, marca personal, dirección",
+      karma: "aprender a brillar sin depender del aplauso",
+      medicine: "crear desde el corazón aunque nadie mire",
+      basic:
+        "Tu energía busca crear, expresar y liderar desde el corazón. Hay brillo, presencia y necesidad de autenticidad.",
+    },
+    Virgo: {
+      ruler: "Mercurio",
+      polarity: "Yin / receptiva",
+      naturalHouse: "Casa VI: método, salud cotidiana, oficio, servicio y mejora",
+      archetype: "la alquimista del detalle y el orden",
+      gift: "discernimiento, precisión, análisis y capacidad de mejorar sistemas",
+      shadow: "autoexigencia, crítica, ansiedad por controlar lo imperfecto",
+      love: "necesita actos concretos, cuidado práctico, respeto y coherencia",
+      mars: "actúa corrigiendo, organizando y resolviendo",
+      vocation: "análisis, procesos, salud, administración, escritura técnica, mejora continua",
+      karma: "aprender a servir sin sacrificarse ni perseguir perfección imposible",
+      medicine: "aceptar lo humano, ordenar sin endurecerse y confiar en el proceso",
+      basic:
+        "Tu energía busca ordenar, mejorar y volver útil lo complejo. Hay análisis, precisión y sentido de servicio.",
+    },
+    Libra: {
+      ruler: "Venus",
+      polarity: "Yang / activa",
+      naturalHouse: "Casa VII: vínculos, acuerdos, espejo y elección",
+      archetype: "la mediadora que busca belleza y equilibrio",
+      gift: "diplomacia, estética, justicia relacional y capacidad de armonizar",
+      shadow: "indecisión, complacencia, dependencia del espejo ajeno",
+      love: "necesita reciprocidad, belleza, conversación y equilibrio",
+      mars: "actúa negociando; puede evitar conflicto hasta acumular tensión",
+      vocation: "arte, derecho, mediación, estética, alianzas, relaciones públicas",
+      karma: "aprender a elegir sin perderse en el deseo del otro",
+      medicine: "nombrar el deseo propio y sostener límites elegantes",
+      basic:
+        "Tu energía busca armonía, belleza y equilibrio en los vínculos. Hay sensibilidad para acuerdos, justicia y proporción.",
+    },
+    Escorpio: {
+      ruler: "Marte y Plutón",
+      polarity: "Yin / receptiva",
+      naturalHouse: "Casa VIII: intimidad, sombra, transformación, deseo y poder compartido",
+      archetype: "la iniciada que atraviesa la sombra y renace con poder",
+      gift: "profundidad, intuición, magnetismo, lectura emocional y capacidad de transformación",
+      shadow: "control, sospecha, intensidad sin descanso, apego al dolor o a la prueba",
+      love: "necesita verdad, lealtad, intimidad emocional y vínculos que no huyan de lo profundo",
+      mars: "actúa desde el deseo, la estrategia y la protección de lo vulnerable",
+      vocation: "investigación, psicología simbólica, crisis, finanzas compartidas, sanación, estrategia, oculto",
+      karma: "aprender a confiar sin perder poder, soltar lo que ya murió y no confundir intensidad con destino",
+      medicine: "transformar control en confianza, deseo en presencia y herida en sabiduría",
+      basic:
+        "Tu energía busca profundidad, transformación y verdad emocional. Hay intensidad, intuición y capacidad de renacer.",
+    },
+    Sagitario: {
+      ruler: "Júpiter",
+      polarity: "Yang / activa",
+      naturalHouse: "Casa IX: sentido, expansión, fe, viajes y conocimiento superior",
+      archetype: "la buscadora de horizonte y verdad",
+      gift: "visión, optimismo, expansión, enseñanza y búsqueda de sentido",
+      shadow: "exceso, evasión, prometer más de lo que puede sostener",
+      love: "necesita libertad, honestidad, aventura y crecimiento compartido",
+      mars: "actúa expandiendo, explorando y defendiendo su verdad",
+      vocation: "docencia, viajes, filosofía, espiritualidad, derecho, expansión internacional",
+      karma: "aprender a sostener compromiso sin sentirlo como jaula",
+      medicine: "convertir libertad en dirección y fe en práctica",
+      basic:
+        "Tu energía busca expansión, sentido y libertad. Hay visión, búsqueda espiritual y necesidad de horizonte.",
+    },
+    Capricornio: {
+      ruler: "Saturno",
+      polarity: "Yin / receptiva",
+      naturalHouse: "Casa X: vocación, estructura, autoridad, logro y legado",
+      archetype: "la constructora de montaña y destino",
+      gift: "disciplina, madurez, estrategia, resistencia y ambición sobria",
+      shadow: "rigidez, miedo al fracaso, dureza emocional, exceso de carga",
+      love: "necesita compromiso, respeto, estabilidad y hechos más que promesas",
+      mars: "actúa con cálculo, paciencia y resistencia",
+      vocation: "dirección, gestión, estructuras, proyectos largos, autoridad, instituciones",
+      karma: "aprender a construir sin perder ternura ni convertir la vida en deber",
+      medicine: "permitirse recibir, descansar y vivir más allá del logro",
+      basic:
+        "Tu energía busca estructura, madurez y construcción a largo plazo. Hay disciplina, enfoque y deseo de logro.",
+    },
+    Acuario: {
+      ruler: "Saturno y Urano",
+      polarity: "Yang / activa",
+      naturalHouse: "Casa XI: visión, comunidad, futuro, redes y diferencia",
+      archetype: "la visionaria que rompe moldes",
+      gift: "originalidad, pensamiento sistémico, independencia y visión futura",
+      shadow: "distancia emocional, rebeldía automática, desconexión del cuerpo",
+      love: "necesita libertad, amistad, mente abierta y respeto por su diferencia",
+      mars: "actúa rompiendo patrones y defendiendo su autonomía",
+      vocation: "tecnología, comunidad, innovación, redes, causas, pensamiento alternativo",
+      karma: "aprender a pertenecer sin traicionarse y diferenciarse sin aislarse",
+      medicine: "bajar la visión al cuerpo y crear comunidad real",
+      basic:
+        "Tu energía busca libertad, visión y autenticidad. Hay pensamiento propio, diferencia y orientación hacia el futuro.",
+    },
+    Piscis: {
+      ruler: "Júpiter y Neptuno",
+      polarity: "Yin / receptiva",
+      naturalHouse: "Casa XII: inconsciente, espiritualidad, cierre, compasión y mundo invisible",
+      archetype: "la mística que siente lo que no se ve",
+      gift: "empatía, imaginación, intuición, sensibilidad espiritual y compasión",
+      shadow: "evasión, confusión, idealización, límites débiles",
+      love: "necesita ternura, conexión espiritual y cuidado de los límites",
+      mars: "actúa desde inspiración; puede diluirse si no hay dirección",
+      vocation: "arte, sanación simbólica, espiritualidad, acompañamiento, música, imagen, servicio",
+      karma: "aprender a amar sin salvar, sentir sin absorber y soñar sin perder realidad",
+      medicine: "poner límites, encarnar la intuición y elegir claridad",
+      basic:
+        "Tu energía busca sensibilidad, intuición y conexión con lo invisible. Hay imaginación, empatía y mundo interno amplio.",
+    },
   };
 
   return {
@@ -856,7 +1046,7 @@ function signData(name, symbol, element, modality) {
     symbol,
     element,
     modality,
-    basic: basics[name],
+    ...data[name],
   };
 }
 
