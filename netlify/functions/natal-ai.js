@@ -200,8 +200,9 @@ async function handleBasicReading({ payload, profile, startedAt }) {
   const interpretacion = await saveNatalInterpretation({
     consultaId: consulta.id,
     proveedorIa: "local",
-    modelo: "calumira_natal_basico_v2",
-    prompt: "Lectura natal básica generada con reglas simbólicas locales y respuesta al enfoque del consultante.",
+    modelo: "calumira_natal_basico_v3",
+    prompt:
+      "Lectura natal básica generada con reglas simbólicas locales, tono Calumira y respuesta al enfoque del consultante.",
     respuesta: texto,
     tokens: null,
     duracionMs: Date.now() - startedAt,
@@ -216,7 +217,7 @@ async function handleBasicReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_basic_generated_v2",
+    etapa: "natal_basic_generated_v3",
     consulta_id: consulta.id,
     tipo_lectura: "basica",
     natal: publicNatalProfile(profile),
@@ -375,7 +376,7 @@ async function saveNatalConsulta({
 
     datos: {
       perfil: profile,
-      version: "calumira_natal_v2",
+      version: "calumira_natal_v3",
     },
   };
 
@@ -576,7 +577,7 @@ function buildBasicNatalText(payload, profile) {
 
   return `Visión inicial de ${profile.nombre}
 
-Tu energía solar se expresa a través de ${signo.name} ${signo.symbol}, un signo de elemento ${signo.element.toLowerCase()} y modalidad ${signo.modality.toLowerCase()}.
+Tu energía solar se expresa a través de ${signo.name} ${signo.symbol}: elemento ${signo.element.toLowerCase()}, modalidad ${signo.modality.toLowerCase()}, una forma particular de mirar, sentir y decidir.
 
 ${signo.basic}
 
@@ -586,19 +587,18 @@ Tu año personal actual es ${anioPersonal}. ${getPersonalYearMeaning(anioPersona
 
 ${enfoqueRespuesta}
 
-Orientación inicial:
-Esta carta básica no busca darte una sentencia fija, sino una primera lectura simbólica de tu energía. Te muestra el punto de partida: cómo tiendes a moverte, qué patrón debes observar y desde dónde puedes tomar una mejor decisión.
+Lo que tu mapa te pide mirar:
+No necesitas forzar una respuesta inmediata. Necesitas observar qué se repite, qué te da paz, qué te consume y qué elección te devuelve centro.
 
-Para profundizar:
-El Análisis Natal Profundo amplía esta lectura hacia misión, propósito, amor, karma, vocación, patrones repetitivos y ciclo actual.`;
+Esta es una lectura inicial. Si quieres ir más hondo, el Análisis Natal Profundo abre misión, propósito, amor, karma, vocación, patrones repetitivos y ciclo actual.`;
 }
 
 function buildBasicFocusResponse({ enfoque, signo, numeroVida, anioPersonal }) {
   const cleanFocus = String(enfoque || "").trim();
 
   if (!cleanFocus) {
-    return `Mensaje central:
-Tu mapa inicial sugiere que ahora necesitas observar cómo tu energía solar, tu número de vida y tu ciclo actual se combinan. No se trata solo de saber “quién eres”, sino de mirar qué parte de ti necesita dirección, orden o apertura.`;
+    return `Tu puerta de entrada:
+Tu mapa muestra una energía que necesita dirección. No se trata solo de saber tu signo, sino de entender desde dónde decides, qué parte de ti está lista para madurar y qué ciclo se está abriendo ahora.`;
   }
 
   const lower = cleanFocus.toLowerCase();
@@ -636,46 +636,54 @@ Tu mapa inicial sugiere que ahora necesitas observar cómo tu energía solar, tu
     lower.includes("profesion");
 
   if (isLove) {
-    return `Respuesta simbólica a tu enfoque:
-Preguntas: “${cleanFocus}”.
+    return `Sobre lo que preguntas:
+“${cleanFocus}”.
 
-Esta carta básica no puede decirte el nombre exacto de la persona con quien te casarás ni fijar un destino cerrado. Lo que sí muestra es el tipo de vínculo que tu energía tiende a buscar y el aprendizaje que debes mirar antes de elegir desde el corazón.
+Tu mapa no señala una persona con nombre y apellido. Señala el tipo de vínculo que puede sostenerte sin apagar tu fuerza.
 
-Desde ${signo.name}, tu forma de amar necesita coherencia con tu identidad real. Si una relación te obliga a apagar tu centro, perseguir validación o sostener una versión falsa de ti, no es un vínculo que te ordene. Tu número de vida ${numeroVida} añade una clave importante: tus relaciones deben ayudarte a crecer, no solo a sentir intensidad.
+Desde ${signo.name}, el amor no puede quedarse en lo tibio ni en lo superficial. Necesitas una conexión donde exista profundidad, lealtad emocional y verdad. Pero esa misma intensidad también te pide cuidado: no todo lo que se siente fuerte es necesariamente estable.
 
-El amor que más te conviene no es necesariamente el más dramático ni el más inmediato, sino el que te permite actuar con más claridad, madurez y paz interna. En tu ciclo actual, marcado por el año personal ${anioPersonal}, la señal no está en forzar una respuesta, sino en observar qué vínculos te muestran reciprocidad, estabilidad emocional y dirección compartida.`;
+Tu número de vida ${numeroVida} muestra que el amor más importante para ti no es el que solo despierta deseo o ilusión, sino el que también te ayuda a crecer, expresarte y reconocerte con más claridad.
+
+La señal no está en perseguir a alguien ni en esperar una promesa absoluta. La señal está en observar quién te ofrece reciprocidad, coherencia y paz. Si tienes que perder tu centro para sostener un vínculo, ese no es el camino que tu energía necesita.
+
+En este ciclo personal ${anioPersonal}, el amor te pide mirar con honestidad: qué quieres construir, qué patrón ya no quieres repetir y qué tipo de persona realmente puede caminar contigo sin convertir la relación en lucha.`;
   }
 
   if (isPurpose) {
-    return `Respuesta simbólica a tu enfoque:
-Preguntas: “${cleanFocus}”.
+    return `Sobre lo que preguntas:
+“${cleanFocus}”.
 
-Desde ${signo.name}, tu propósito no aparece como una sola etiqueta, sino como una forma de usar tu energía. Tu mapa inicial sugiere que tu camino se abre cuando dejas de preguntarte únicamente “qué debo hacer” y empiezas a mirar “desde qué parte de mí debo construir”.
+Tu propósito no aparece como una sola profesión, etiqueta o destino fijo. Aparece como una forma de usar tu energía.
 
-Tu número de vida ${numeroVida} señala un aprendizaje central que se repite en tus decisiones, vínculos y proyectos. El año personal ${anioPersonal} muestra el clima de etapa: no define todo tu futuro, pero sí marca qué tipo de movimiento te conviene priorizar ahora.
+Desde ${signo.name}, tu camino se fortalece cuando dejas de vivir en automático y empiezas a elegir desde profundidad. Tu mapa pide verdad, transformación y dirección interna.
 
-La orientación es clara: busca aquello que combine identidad, utilidad y dirección. Si algo te expande pero te desordena, todavía necesita estructura. Si algo te da seguridad pero te apaga, quizá ya cumplió su ciclo.`;
+Tu número de vida ${numeroVida} marca una forma natural de crecer y aportar. No viniste solo a cumplir tareas; viniste a darle forma a algo que tenga sentido para ti.
+
+En este año personal ${anioPersonal}, la pregunta no es únicamente “qué debo hacer”, sino “qué parte de mí está lista para tomar el mando”. Si algo te expande pero te desordena, necesita estructura. Si algo te da seguridad pero te apaga, quizá ya cumplió su ciclo.`;
   }
 
   if (isWork) {
-    return `Respuesta simbólica a tu enfoque:
-Preguntas: “${cleanFocus}”.
+    return `Sobre lo que preguntas:
+“${cleanFocus}”.
 
-En trabajo y vocación, ${signo.name} muestra cómo tiendes a avanzar, decidir y sostener tu energía. Esta carta básica sugiere que tu camino profesional mejora cuando alineas tu forma natural de actuar con una estructura que te permita crecer sin traicionarte.
+En trabajo y vocación, tu mapa pide intensidad con dirección. Desde ${signo.name}, necesitas sentir que lo que haces tiene profundidad, estrategia o capacidad de transformación.
 
-Tu número de vida ${numeroVida} habla de una lección profunda alrededor de tu manera de construir resultados. El año personal ${anioPersonal} indica el tono del ciclo actual: puede pedir inicio, orden, cierre, expansión o revisión, según la etapa en la que estés.
+Tu número de vida ${numeroVida} muestra que tus talentos no deben quedarse escondidos ni dispersos. Necesitan una vía concreta para expresarse, crecer y generar valor.
 
-La clave no es elegir solo por presión externa. La clave es mirar qué actividad te permite usar mejor tus talentos, sostener tu energía y avanzar con más claridad.`;
+El año personal ${anioPersonal} indica que esta etapa pide visibilidad, movimiento creativo o una forma más auténtica de mostrar lo que sabes.
+
+La clave no es elegir desde presión externa. La clave es preguntarte qué camino te permite usar mejor tu energía sin vaciarte por dentro.`;
   }
 
-  return `Respuesta simbólica a tu enfoque:
-Preguntas: “${cleanFocus}”.
+  return `Sobre lo que preguntas:
+“${cleanFocus}”.
 
-Tu carta básica no responde con una sentencia absoluta, pero sí ofrece una orientación inicial. Desde ${signo.name}, tu energía necesita mirar esta situación desde la identidad: qué parte de ti está actuando con claridad y qué parte está reaccionando desde miedo, urgencia o costumbre.
+Tu mapa no entrega una sentencia cerrada, pero sí muestra una dirección. Desde ${signo.name}, esta situación debe mirarse con profundidad, no desde ansiedad ni impulso.
 
-Tu número de vida ${numeroVida} muestra el aprendizaje de fondo. El año personal ${anioPersonal} señala el clima actual de tu proceso. Juntos sugieren que la respuesta no está solo en lo externo, sino en cómo estás interpretando lo que ocurre y desde dónde estás tomando decisiones.
+Tu número de vida ${numeroVida} habla del aprendizaje que se repite detrás de tus decisiones. El año personal ${anioPersonal} muestra el clima de este momento: una etapa donde ciertas señales empiezan a hacerse más visibles.
 
-La señal principal es esta: no fuerces una respuesta antes de ordenar tu centro. Observa qué te da paz, qué te drena, qué se repite y qué decisión te devuelve poder personal.`;
+La pregunta de fondo es esta: ¿esto te acerca a tu centro o te aleja de ti? Si algo te drena, te confunde o te obliga a insistir demasiado, observa el patrón antes de tomar una decisión.`;
 }
 
 function buildDeepNatalPrompt(payload, profile) {
@@ -863,7 +871,8 @@ function buildNumerology(dateValue) {
   const numeroVida = reduceNumerology(rawLifeSum);
 
   const currentYear = new Date().getFullYear();
-  const personalYearRaw = sumDigits(day) + sumDigits(month) + sumDigits(currentYear);
+  const personalYearRaw =
+    sumDigits(day) + sumDigits(month) + sumDigits(currentYear);
   const anioPersonal = reduceNumerology(personalYearRaw);
 
   return {
