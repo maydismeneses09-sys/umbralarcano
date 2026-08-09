@@ -34,7 +34,7 @@
     }
 
     .natal-intro {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto 52px;
       color: #d8d0c4;
       font-size: 1.15rem;
@@ -42,7 +42,7 @@
     }
 
     .natal-box {
-      width: min(940px, 100%);
+      width: min(980px, 100%);
       padding: 55px;
       background: rgba(8,8,8,.94);
       border: 1px solid rgba(216,177,111,.25);
@@ -73,6 +73,7 @@
     }
 
     .natal-field input,
+    .natal-field select,
     .natal-field textarea {
       width: 100%;
       padding: 22px 24px;
@@ -84,16 +85,60 @@
       font-size: 1rem;
     }
 
+    .natal-field select {
+      appearance: none;
+      cursor: pointer;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #d8b16f 50%),
+        linear-gradient(135deg, #d8b16f 50%, transparent 50%);
+      background-position:
+        calc(100% - 24px) calc(50% - 4px),
+        calc(100% - 18px) calc(50% - 4px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
     .natal-field textarea {
-      min-height: 140px;
+      min-height: 150px;
       resize: vertical;
     }
 
     .natal-field input:focus,
+    .natal-field select:focus,
     .natal-field textarea:focus {
       outline: none;
       border-color: rgba(216,177,111,.65);
       box-shadow: 0 0 30px rgba(216,177,111,.08);
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    .field-help {
+      display: block;
+      margin-top: 10px;
+      color: #9c9488;
+      font-size: .86rem;
+      line-height: 1.6;
+    }
+
+    .premium-note {
+      grid-column: 1 / -1;
+      padding: 24px 26px;
+      border-radius: 22px;
+      background: rgba(216,177,111,.06);
+      border: 1px solid rgba(216,177,111,.18);
+      color: #d8d0c4;
+      line-height: 1.7;
+      font-size: .96rem;
+    }
+
+    .premium-note strong {
+      color: #e8c98e;
+      font-weight: 500;
     }
 
     .natal-actions {
@@ -111,7 +156,7 @@
 
     .natal-status {
       display: none;
-      width: min(940px, 100%);
+      width: min(980px, 100%);
       margin: 28px auto 0;
       padding: 22px 26px;
       border-radius: 18px;
@@ -191,12 +236,13 @@
     .natal-meta strong {
       display: block;
       color: #f5f1eb;
-      font-size: 1.15rem;
+      font-size: 1.08rem;
+      line-height: 1.4;
       font-weight: 500;
     }
 
     .interpretation-output {
-      max-width: 820px;
+      max-width: 850px;
       margin: 0 auto;
       color: #d8d0c4;
       line-height: 1.9;
@@ -211,9 +257,9 @@
     }
 
     .paid-box {
-      max-width: 840px;
+      max-width: 860px;
       margin: 48px auto 0;
-      padding: 38px;
+      padding: 42px;
       border-radius: 28px;
       background:
         radial-gradient(circle at top, rgba(216,177,111,.10), transparent 45%),
@@ -232,7 +278,7 @@
     .paid-box p {
       color: #d8d0c4;
       line-height: 1.8;
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto 22px;
     }
 
@@ -250,7 +296,7 @@
     }
 
     .natal-disclaimer {
-      width: min(900px, 100%);
+      width: min(920px, 100%);
       margin: 56px auto 0;
       padding-top: 36px;
       border-top: 1px solid rgba(216,177,111,.16);
@@ -273,7 +319,8 @@
         padding: 70px 6vw 90px;
       }
 
-      .natal-grid {
+      .natal-grid,
+      .date-grid {
         grid-template-columns: 1fr;
       }
 
@@ -374,43 +421,99 @@
 
     <p class="section-kicker">Carta Natal</p>
 
-    <h1>Mapa Inicial del Alma</h1>
+    <h1>Mapa Astral Profundo</h1>
 
     <p class="natal-intro">
-      Ingresa tus datos de nacimiento para recibir una visión simbólica inicial.
-      La lectura gratuita trabaja con signo solar y numerología básica.
-      El Análisis Natal Profundo desbloquea una interpretación ampliada sobre misión,
-      propósito, amor, karma, vocación y ciclo actual.
+      Ingresa tus datos de nacimiento con el mayor cuidado posible. La lectura básica abre una
+      primera visión simbólica. El Mapa Astral Profundo está diseñado como una lectura premium:
+      una interpretación amplia de identidad, misión, vínculos, vocación, patrones internos y ciclo actual.
     </p>
 
     <div class="natal-box">
       <div class="natal-grid">
 
-        <div class="natal-field">
+        <div class="natal-field full">
           <label for="natal-name">Nombre</label>
-          <input type="text" id="natal-name" placeholder="Tu nombre">
+          <input type="text" id="natal-name" placeholder="Tu nombre completo o nombre de consulta">
         </div>
 
-        <div class="natal-field">
-          <label for="natal-date">Fecha de nacimiento</label>
-          <input type="date" id="natal-date" required>
+        <div class="natal-field full">
+          <label>Fecha de nacimiento</label>
+
+          <div class="date-grid">
+            <div class="natal-field">
+              <select id="natal-day" aria-label="Día de nacimiento">
+                <option value="">Día</option>
+              </select>
+            </div>
+
+            <div class="natal-field">
+              <select id="natal-month" aria-label="Mes de nacimiento">
+                <option value="">Mes</option>
+                <option value="01">Enero</option>
+                <option value="02">Febrero</option>
+                <option value="03">Marzo</option>
+                <option value="04">Abril</option>
+                <option value="05">Mayo</option>
+                <option value="06">Junio</option>
+                <option value="07">Julio</option>
+                <option value="08">Agosto</option>
+                <option value="09">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+
+            <div class="natal-field">
+              <select id="natal-year" aria-label="Año de nacimiento">
+                <option value="">Año</option>
+              </select>
+            </div>
+          </div>
+
+          <span class="field-help">
+            Usa formato latino: día, mes y año. Así evitamos confundir 11 de septiembre con 9 de noviembre.
+          </span>
         </div>
 
         <div class="natal-field">
           <label for="natal-time">Hora de nacimiento</label>
           <input type="time" id="natal-time">
+          <span class="field-help">
+            Para una carta natal completa, la hora ayuda a calcular ascendente y casas.
+          </span>
         </div>
 
         <div class="natal-field">
-          <label for="natal-place">Ciudad / País</label>
-          <input type="text" id="natal-place" placeholder="Ejemplo: Panamá, Panamá">
+          <label for="natal-time-precision">Precisión de la hora</label>
+          <select id="natal-time-precision">
+            <option value="exacta">Hora exacta</option>
+            <option value="aproximada">Hora aproximada</option>
+            <option value="desconocida">No conozco mi hora</option>
+          </select>
+        </div>
+
+        <div class="natal-field">
+          <label for="natal-country">País de nacimiento</label>
+          <input type="text" id="natal-country" placeholder="Ejemplo: Panamá">
+        </div>
+
+        <div class="natal-field">
+          <label for="natal-city">Ciudad de nacimiento</label>
+          <input type="text" id="natal-city" placeholder="Ejemplo: Panamá">
+        </div>
+
+        <div class="premium-note">
+          <strong>Para el Mapa Astral Profundo:</strong> la fecha, hora, país y ciudad son importantes.
+          Si la hora no es exacta, el análisis puede leerse como aproximado en ascendente y casas.
         </div>
 
         <div class="natal-field full">
           <label for="natal-focus">Enfoque opcional</label>
           <textarea
             id="natal-focus"
-            placeholder="Ejemplo: quiero comprender mi propósito, mis patrones en el amor o mi etapa actual."
+            placeholder="Ejemplo: quiero comprender mi propósito, mis patrones en el amor, mi vocación o el ciclo que estoy atravesando."
           ></textarea>
         </div>
 
@@ -418,11 +521,11 @@
 
       <div class="natal-actions">
         <button class="btn primary" type="button" id="basicNatalBtn">
-          Generar carta básica
+          Generar mapa básico
         </button>
 
         <button class="btn secondary" type="button" id="deepNatalBtn">
-          Análisis profundo · USD 19.99
+          Mapa Astral Profundo · USD 19.99
         </button>
       </div>
     </div>
@@ -434,7 +537,7 @@
     <p class="natal-disclaimer">
       Las lecturas de Calumira son herramientas simbólicas de reflexión y autoconocimiento.
       No sustituyen asesoría médica, psicológica, legal, financiera ni decisiones profesionales.
-      La carta natal básica no calcula casas, grados exactos, ascendente ni posiciones planetarias completas.
+      La precisión de ascendente, casas y factores dependientes de hora/lugar requiere datos de nacimiento completos y correctos.
     </p>
 
   </section>
@@ -453,20 +556,27 @@
   const natalStatus = document.getElementById("natal-status");
   const natalResult = document.getElementById("natal-result");
 
+  document.addEventListener("DOMContentLoaded", () => {
+    populateDateSelectors();
+    handlePayPalReturn();
+  });
+
   basicNatalBtn.addEventListener("click", generateBasicNatal);
   deepNatalBtn.addEventListener("click", startDeepNatalPayment);
-
-  window.addEventListener("DOMContentLoaded", handlePayPalReturn);
 
   async function generateBasicNatal() {
     const payload = getNatalPayload();
 
-    if (!payload.fecha_nacimiento) {
-      showStatus("Ingresa tu fecha de nacimiento para generar la carta básica.", true);
+    const validation = validateNatalPayload(payload, {
+      requireFullBirthData: false
+    });
+
+    if (!validation.ok) {
+      showStatus(validation.message, true);
       return;
     }
 
-    setButtonsLoading(true, "Generando carta...");
+    setButtonsLoading(true, "Generando mapa...");
 
     try {
       hideStatus();
@@ -481,9 +591,9 @@
         isPaid: false
       });
 
-      showStatus("Carta natal básica generada.", false);
+      showStatus("Mapa básico generado.", false);
     } catch (error) {
-      showStatus(error.message || "No se pudo generar la carta natal básica.", true);
+      showStatus(error.message || "No se pudo generar el mapa básico.", true);
     } finally {
       setButtonsLoading(false);
     }
@@ -492,8 +602,12 @@
   async function startDeepNatalPayment() {
     const payload = getNatalPayload();
 
-    if (!payload.fecha_nacimiento) {
-      showStatus("Ingresa tu fecha de nacimiento antes de abrir el Análisis Natal Profundo.", true);
+    const validation = validateNatalPayload(payload, {
+      requireFullBirthData: true
+    });
+
+    if (!validation.ok) {
+      showStatus(validation.message, true);
       return;
     }
 
@@ -531,7 +645,7 @@
     }
 
     if (paypalStatus === "cancel") {
-      showStatus("El Análisis Natal Profundo fue cancelado. No se realizó ningún cargo.", true);
+      showStatus("El Mapa Astral Profundo fue cancelado. No se realizó ningún cargo.", true);
       cleanPayPalUrl();
       return;
     }
@@ -547,7 +661,7 @@
     const pendingRaw = localStorage.getItem(PENDING_KEY);
 
     if (!pendingRaw) {
-      showStatus("No encontramos los datos de nacimiento para generar el análisis. Si el pago fue aprobado, contáctanos para revisarlo.", true);
+      showStatus("No encontramos los datos de nacimiento para generar el mapa. Si el pago fue aprobado, contáctanos para revisarlo.", true);
       cleanPayPalUrl();
       return;
     }
@@ -562,8 +676,8 @@
       return;
     }
 
-    setButtonsLoading(true, "Generando análisis...");
-    showStatus("Pago detectado. Estamos generando tu Análisis Natal Profundo...", false);
+    setButtonsLoading(true, "Generando mapa...");
+    showStatus("Pago detectado. Estamos generando tu Mapa Astral Profundo...", false);
 
     try {
       const captureData = await postJson(PAYPAL_CAPTURE_ENDPOINT, {
@@ -585,25 +699,132 @@
       });
 
       localStorage.removeItem(PENDING_KEY);
-      showStatus("Tu Análisis Natal Profundo está listo.", false);
+      showStatus("Tu Mapa Astral Profundo está listo.", false);
       cleanPayPalUrl();
     } catch (error) {
-      showStatus(error.message || "No se pudo completar el Análisis Natal Profundo. Si el pago fue aprobado, contáctanos para revisarlo.", true);
+      showStatus(error.message || "No se pudo completar el Mapa Astral Profundo. Si el pago fue aprobado, contáctanos para revisarlo.", true);
     } finally {
       setButtonsLoading(false);
     }
   }
 
   function getNatalPayload() {
+    const birthDate = buildBirthDate();
+    const country = document.getElementById("natal-country").value.trim();
+    const city = document.getElementById("natal-city").value.trim();
+    const place = [city, country].filter(Boolean).join(", ");
+
     return {
       nombre: document.getElementById("natal-name").value.trim(),
-      fecha_nacimiento: document.getElementById("natal-date").value,
+      fecha_nacimiento: birthDate,
+      dia_nacimiento: document.getElementById("natal-day").value,
+      mes_nacimiento: document.getElementById("natal-month").value,
+      anio_nacimiento: document.getElementById("natal-year").value,
       hora_nacimiento: document.getElementById("natal-time").value,
-      lugar_nacimiento: document.getElementById("natal-place").value.trim(),
+      hora_precision: document.getElementById("natal-time-precision").value,
+      pais_nacimiento: country,
+      ciudad_nacimiento: city,
+      lugar_nacimiento: place,
       enfoque: document.getElementById("natal-focus").value.trim(),
       pregunta: document.getElementById("natal-focus").value.trim(),
       sesion_id: getSessionId()
     };
+  }
+
+  function validateNatalPayload(payload, options) {
+    const requireFullBirthData = Boolean(options && options.requireFullBirthData);
+
+    if (!payload.fecha_nacimiento) {
+      return {
+        ok: false,
+        message: "Selecciona día, mes y año de nacimiento."
+      };
+    }
+
+    if (!isValidBirthDate(payload.fecha_nacimiento)) {
+      return {
+        ok: false,
+        message: "La fecha de nacimiento no es válida. Revisa día, mes y año."
+      };
+    }
+
+    if (requireFullBirthData && !payload.hora_nacimiento) {
+      return {
+        ok: false,
+        message: "Para el Mapa Astral Profundo ingresa tu hora de nacimiento. Si no es exacta, marca la precisión correspondiente."
+      };
+    }
+
+    if (requireFullBirthData && !payload.pais_nacimiento) {
+      return {
+        ok: false,
+        message: "Para el Mapa Astral Profundo ingresa tu país de nacimiento."
+      };
+    }
+
+    if (requireFullBirthData && !payload.ciudad_nacimiento) {
+      return {
+        ok: false,
+        message: "Para el Mapa Astral Profundo ingresa tu ciudad de nacimiento."
+      };
+    }
+
+    return {
+      ok: true,
+      message: ""
+    };
+  }
+
+  function buildBirthDate() {
+    const day = document.getElementById("natal-day").value;
+    const month = document.getElementById("natal-month").value;
+    const year = document.getElementById("natal-year").value;
+
+    if (!day || !month || !year) {
+      return "";
+    }
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function isValidBirthDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
+      return false;
+    }
+
+    const [yearRaw, monthRaw, dayRaw] = value.split("-");
+    const year = Number(yearRaw);
+    const month = Number(monthRaw);
+    const day = Number(dayRaw);
+
+    const date = new Date(year, month - 1, day);
+
+    return (
+      date.getFullYear() === year &&
+      date.getMonth() === month - 1 &&
+      date.getDate() === day
+    );
+  }
+
+  function populateDateSelectors() {
+    const daySelect = document.getElementById("natal-day");
+    const yearSelect = document.getElementById("natal-year");
+    const currentYear = new Date().getFullYear();
+
+    for (let day = 1; day <= 31; day += 1) {
+      const value = String(day).padStart(2, "0");
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      daySelect.appendChild(option);
+    }
+
+    for (let year = currentYear; year >= 1900; year -= 1) {
+      const option = document.createElement("option");
+      option.value = String(year);
+      option.textContent = String(year);
+      yearSelect.appendChild(option);
+    }
   }
 
   function renderNatalReading(data, options) {
@@ -613,40 +834,12 @@
 
     natalResult.innerHTML = `
       <article id="natalPrintable" class="natal-reading-expanded">
-        <span>${isPaid ? "Análisis Natal Profundo" : "Carta natal básica"}</span>
+        <span>${isPaid ? "Mapa Astral Profundo" : "Mapa natal básico"}</span>
 
         <h2>${escapeHtml(natal.simbolo || "☉")} ${escapeHtml(natal.signo_solar || "Mapa natal")}</h2>
 
         <div class="natal-meta">
-          <div>
-            <small>Nombre</small>
-            <strong>${escapeHtml(natal.nombre || "Consultante")}</strong>
-          </div>
-
-          <div>
-            <small>Fecha</small>
-            <strong>${escapeHtml(formatDate(natal.fecha_nacimiento))}</strong>
-          </div>
-
-          <div>
-            <small>Hora</small>
-            <strong>${escapeHtml(natal.hora_nacimiento || "No indicada")}</strong>
-          </div>
-
-          <div>
-            <small>Lugar</small>
-            <strong>${escapeHtml(natal.lugar_nacimiento || "No indicado")}</strong>
-          </div>
-
-          <div>
-            <small>Elemento</small>
-            <strong>${escapeHtml(natal.elemento || "No registrado")}</strong>
-          </div>
-
-          <div>
-            <small>Número de vida</small>
-            <strong>${escapeHtml(String(natal.numero_vida || ""))}</strong>
-          </div>
+          ${renderMetaItems(natal)}
         </div>
 
         <div class="interpretation-output">${formatInterpretation(texto)}</div>
@@ -666,18 +859,18 @@
             `
             : `
               <div class="paid-box no-print">
-                <h3>Desbloquea tu análisis profundo</h3>
+                <h3>Desbloquea tu Mapa Astral Profundo</h3>
 
                 <p>
-                  La carta básica muestra tu puerta de entrada. El Análisis Natal Profundo amplía
-                  la lectura hacia misión, numerología, propósito, amor, karma, vocación y ciclo actual.
+                  El mapa básico muestra la puerta de entrada. El Mapa Astral Profundo amplía
+                  la lectura hacia misión, propósito, amor, karma, vocación, ciclo actual y dirección de vida.
                 </p>
 
                 <span class="price-pill">Pago único · USD 19.99</span>
 
                 <div class="natal-actions">
                   <button type="button" class="btn primary" onclick="startDeepNatalPayment()">
-                    Desbloquear Análisis Natal Profundo
+                    Desbloquear Mapa Astral Profundo
                   </button>
                 </div>
               </div>
@@ -687,6 +880,32 @@
     `;
 
     natalResult.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderMetaItems(natal) {
+    const items = [
+      ["Nombre", natal.nombre || "Consultante"],
+      ["Fecha", formatDate(natal.fecha_nacimiento)],
+      ["Hora", natal.hora_nacimiento || "No indicada"],
+      ["Lugar", natal.lugar_nacimiento || "No indicado"],
+      ["Signo solar", natal.signo_solar || "No registrado"],
+      ["Elemento", natal.elemento || "No registrado"],
+      ["Regente", natal.regente || ""],
+      ["Polaridad", natal.polaridad || ""],
+      ["Casa natural", natal.casa_natural || ""],
+      ["Número de vida", natal.numero_vida ? String(natal.numero_vida) : ""],
+      ["Año personal", natal.numero_anio_personal ? String(natal.numero_anio_personal) : ""]
+    ];
+
+    return items
+      .filter(([, value]) => Boolean(value))
+      .map(([label, value]) => `
+        <div>
+          <small>${escapeHtml(label)}</small>
+          <strong>${escapeHtml(value)}</strong>
+        </div>
+      `)
+      .join("");
   }
 
   function downloadNatalPdf() {
@@ -724,8 +943,8 @@
       return;
     }
 
-    basicNatalBtn.textContent = basicNatalBtn.dataset.originalText || "Generar carta básica";
-    deepNatalBtn.textContent = deepNatalBtn.dataset.originalText || "Análisis profundo · USD 19.99";
+    basicNatalBtn.textContent = basicNatalBtn.dataset.originalText || "Generar mapa básico";
+    deepNatalBtn.textContent = deepNatalBtn.dataset.originalText || "Mapa Astral Profundo · USD 19.99";
   }
 
   function showStatus(message, isError) {
@@ -763,7 +982,14 @@
   function formatDate(value) {
     if (!value) return "No indicada";
 
-    const date = new Date(value + "T00:00:00");
+    const parts = String(value).split("-");
+
+    if (parts.length !== 3) {
+      return value;
+    }
+
+    const [year, month, day] = parts;
+    const date = new Date(Number(year), Number(month) - 1, Number(day));
 
     if (Number.isNaN(date.getTime())) {
       return value;
