@@ -8,6 +8,9 @@ const HEADERS = {
   "Content-Type": "application/json",
 };
 
+const RAW_PAYPAL_ENV = process.env.PAYPAL_ENV || "sandbox";
+const PAYPAL_ENV = String(RAW_PAYPAL_ENV).trim().toLowerCase();
+
 const CONFIG = {
   supabaseUrl: process.env.SUPABASE_URL,
   supabaseKey:
@@ -17,13 +20,13 @@ const CONFIG = {
 
   paypalClientId: process.env.PAYPAL_CLIENT_ID,
   paypalClientSecret: process.env.PAYPAL_CLIENT_SECRET,
-  paypalEnv: process.env.PAYPAL_ENV || "sandbox",
+  paypalEnv: PAYPAL_ENV,
 };
 
 const SITE_URL =
-  CONFIG.paypalEnv === "sandbox"
-    ? "https://calumira-web.netlify.app"
-    : "https://calumira.com";
+  CONFIG.paypalEnv === "live"
+    ? "https://calumira.com"
+    : "https://calumira-web.netlify.app";
 
 const PAYPAL_BASE_URL =
   CONFIG.paypalEnv === "live"
@@ -116,8 +119,9 @@ exports.handler = async function handler(event) {
 
     return response(200, {
       ok: true,
-      etapa: "paypal_order_created_multi_product_v1",
+      etapa: "paypal_order_created_multi_product_v2",
       paypal_env: CONFIG.paypalEnv,
+      site_url: SITE_URL,
       producto: {
         producto_id: producto.producto_id,
         nombre: producto.nombre,
@@ -161,6 +165,14 @@ function createSupabaseClient() {
 }
 
 function assertEnvironment() {
+  if (!["sandbox", "live"].includes(CONFIG.paypalEnv)) {
+    throw appError(
+      500,
+      "INVALID_PAYPAL_ENV",
+      "PAYPAL_ENV debe ser sandbox o live."
+    );
+  }
+
   if (!CONFIG.supabaseUrl) {
     throw appError(500, "MISSING_SUPABASE_URL", "Falta SUPABASE_URL.");
   }
@@ -378,6 +390,7 @@ async function savePendingPayment({
     paypal_order_id: paypalOrderId,
     metadata: {
       paypal_env: CONFIG.paypalEnv,
+      raw_paypal_env: RAW_PAYPAL_ENV,
       raw_order: rawOrder,
       approval_url: approvalUrl,
       tirada_id: producto.tirada_id,
