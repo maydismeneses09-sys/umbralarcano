@@ -24,6 +24,11 @@ const PAYPAL_BASE_URL =
     ? "https://api-m.paypal.com"
     : "https://api-m.sandbox.paypal.com";
 
+const PRODUCTOS_PERMITIDOS = [
+  "lectura_umbral",
+  "analisis_natal_profundo",
+];
+
 const supabase = createSupabaseClient();
 
 exports.handler = async function handler(event) {
@@ -61,7 +66,15 @@ exports.handler = async function handler(event) {
       return response(404, {
         ok: false,
         error: "PAYMENT_NOT_FOUND",
-        message: "No se encontró un pago pendiente para esta orden.",
+        message: "No se encontró un pago para esta orden.",
+      });
+    }
+
+    if (!PRODUCTOS_PERMITIDOS.includes(pagoExistente.producto_id)) {
+      return response(400, {
+        ok: false,
+        error: "PRODUCT_NOT_ALLOWED",
+        message: "Este producto no está habilitado para captura automática.",
       });
     }
 
@@ -69,13 +82,18 @@ exports.handler = async function handler(event) {
       return response(200, {
         ok: true,
         etapa: "paypal_order_already_captured",
+        paypal_env: CONFIG.paypalEnv,
         pago: {
           id: pagoExistente.id,
           estado: pagoExistente.estado,
-          paypal_order_id: pagoExistente.paypal_order_id,
-          paypal_capture_id: pagoExistente.paypal_capture_id,
           producto_id: pagoExistente.producto_id,
           producto_nombre: pagoExistente.producto_nombre,
+          monto: pagoExistente.monto,
+          moneda: pagoExistente.moneda,
+          paypal_order_id: pagoExistente.paypal_order_id,
+          paypal_capture_id: pagoExistente.paypal_capture_id,
+          consulta_id: pagoExistente.consulta_id || null,
+          natal_consulta_id: pagoExistente.natal_consulta_id || null,
         },
       });
     }
@@ -92,9 +110,11 @@ exports.handler = async function handler(event) {
 
     if (paypalStatus !== "COMPLETED") {
       const pagoActualizado = await updatePayment({
+        pagoExistente,
         paypalOrderId,
         estado: "fallido",
         paypalCaptureId: captureId,
+        paypalStatus,
         rawCapture: capture,
       });
 
@@ -106,20 +126,24 @@ exports.handler = async function handler(event) {
         pago: {
           id: pagoActualizado.id,
           estado: pagoActualizado.estado,
+          producto_id: pagoActualizado.producto_id,
+          producto_nombre: pagoActualizado.producto_nombre,
         },
       });
     }
 
     const pagoAprobado = await updatePayment({
+      pagoExistente,
       paypalOrderId,
       estado: "aprobado",
       paypalCaptureId: captureId,
+      paypalStatus,
       rawCapture: capture,
     });
 
     return response(200, {
       ok: true,
-      etapa: "paypal_order_captured",
+      etapa: "paypal_order_captured_multi_product_v1",
       paypal_env: CONFIG.paypalEnv,
       paypal: {
         order_id: paypalOrderId,
@@ -135,6 +159,8 @@ exports.handler = async function handler(event) {
         moneda: pagoAprobado.moneda,
         paypal_order_id: pagoAprobado.paypal_order_id,
         paypal_capture_id: pagoAprobado.paypal_capture_id,
+        consulta_id: pagoAprobado.consulta_id || null,
+        natal_consulta_id: pagoAprobado.natal_consulta_id || null,
       },
     });
   } catch (error) {
@@ -243,6 +269,17 @@ async function getPayPalAccessToken() {
   }
 
   const data = await paypalResponse.json();
+
+  if (!data.access_token) {
+    console.error("[paypal-token-empty]", data);
+
+    throw appError(
+      502,
+      "PAYPAL_TOKEN_EMPTY",
+      "PayPal no devolvió access token."
+    );
+  }
+
   return data.access_token;
 }
 
@@ -281,19 +318,29 @@ function extractCaptureId(capture) {
 }
 
 async function updatePayment({
+  pagoExistente,
   paypalOrderId,
   estado,
   paypalCaptureId,
+  paypalStatus,
   rawCapture,
 }) {
+  const previousMetadata =
+    pagoExistente && typeof pagoExistente.metadata === "object" && pagoExistente.metadata
+      ? pagoExistente.metadata
+      : {};
+
   const { data, error } = await supabase
     .from("pagos")
     .update({
       estado,
       paypal_capture_id: paypalCaptureId,
       metadata: {
+        ...previousMetadata,
         paypal_env: CONFIG.paypalEnv,
         raw_capture: rawCapture,
+        paypal_status: paypalStatus,
+        captured_at: new Date().toISOString(),
       },
       updated_at: new Date().toISOString(),
     })

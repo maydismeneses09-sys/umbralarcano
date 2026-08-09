@@ -30,6 +30,17 @@ const PAYPAL_BASE_URL =
     ? "https://api-m.paypal.com"
     : "https://api-m.sandbox.paypal.com";
 
+const PRODUCTOS_PERMITIDOS = {
+  lectura_umbral: {
+    returnPath: "/tarot.html",
+    cancelPath: "/tarot.html",
+  },
+  analisis_natal_profundo: {
+    returnPath: "/natal.html",
+    cancelPath: "/natal.html",
+  },
+};
+
 const supabase = createSupabaseClient();
 
 exports.handler = async function handler(event) {
@@ -50,6 +61,14 @@ exports.handler = async function handler(event) {
 
     const input = parseBody(event.body);
     const productoId = String(input.producto_id || "lectura_umbral").trim();
+
+    if (!PRODUCTOS_PERMITIDOS[productoId]) {
+      return response(400, {
+        ok: false,
+        error: "PRODUCT_NOT_ALLOWED",
+        message: "Este producto no está habilitado para pago.",
+      });
+    }
 
     const producto = await getProduct(productoId);
 
@@ -97,13 +116,14 @@ exports.handler = async function handler(event) {
 
     return response(200, {
       ok: true,
-      etapa: "paypal_order_created_v3_clean",
+      etapa: "paypal_order_created_multi_product_v1",
       paypal_env: CONFIG.paypalEnv,
       producto: {
         producto_id: producto.producto_id,
         nombre: producto.nombre,
         precio: producto.precio,
         moneda: producto.moneda,
+        tipo: producto.tipo,
         tirada_id: producto.tirada_id,
       },
       pago: {
@@ -243,12 +263,13 @@ async function getPayPalAccessToken() {
 async function createPayPalOrder({ accessToken, producto }) {
   const amountValue = Number(producto.precio).toFixed(2);
   const currencyCode = producto.moneda || "USD";
+  const productRoute = PRODUCTOS_PERMITIDOS[producto.producto_id];
 
-  const returnUrl = `${SITE_URL}/tarot.html?paypal=success&producto=${encodeURIComponent(
+  const returnUrl = `${SITE_URL}${productRoute.returnPath}?paypal=success&producto=${encodeURIComponent(
     producto.producto_id
   )}`;
 
-  const cancelUrl = `${SITE_URL}/tarot.html?paypal=cancel&producto=${encodeURIComponent(
+  const cancelUrl = `${SITE_URL}${productRoute.cancelPath}?paypal=cancel&producto=${encodeURIComponent(
     producto.producto_id
   )}`;
 
@@ -344,6 +365,8 @@ async function savePendingPayment({
   rawOrder,
   approvalUrl,
 }) {
+  const productRoute = PRODUCTOS_PERMITIDOS[producto.producto_id];
+
   const insertPayload = {
     proveedor_pago: "paypal",
     tipo_pago: "one_time",
@@ -361,6 +384,8 @@ async function savePendingPayment({
       producto_tipo: producto.tipo,
       digital: true,
       site_url: SITE_URL,
+      return_path: productRoute.returnPath,
+      cancel_path: productRoute.cancelPath,
       shipping_preference: "NO_SHIPPING",
       user_action: "PAY_NOW",
     },
