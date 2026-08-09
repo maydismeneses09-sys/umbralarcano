@@ -34,16 +34,15 @@
     }
 
     .natal-intro {
-      max-width: 780px;
-      margin: 0 auto 60px;
+      max-width: 820px;
+      margin: 0 auto 52px;
       color: #d8d0c4;
       font-size: 1.15rem;
       line-height: 1.9;
     }
 
-    .natal-box,
-    .deep-box {
-      width: min(920px, 100%);
+    .natal-box {
+      width: min(940px, 100%);
       padding: 55px;
       background: rgba(8,8,8,.94);
       border: 1px solid rgba(216,177,111,.25);
@@ -86,7 +85,7 @@
     }
 
     .natal-field textarea {
-      min-height: 170px;
+      min-height: 140px;
       resize: vertical;
     }
 
@@ -95,30 +94,6 @@
       outline: none;
       border-color: rgba(216,177,111,.65);
       box-shadow: 0 0 30px rgba(216,177,111,.08);
-    }
-
-    .natal-field input[type="file"] {
-      border: 1px dashed rgba(216,177,111,.4);
-      cursor: pointer;
-    }
-
-    .natal-field input[type="file"]::file-selector-button {
-      background: #d8b16f;
-      color: #000;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 10px;
-      margin-right: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .upload-note {
-      display: block;
-      margin-top: 12px;
-      color: #9c9488;
-      font-size: .9rem;
-      line-height: 1.6;
     }
 
     .natal-actions {
@@ -136,19 +111,25 @@
 
     .natal-status {
       display: none;
-      width: min(920px, 100%);
+      width: min(940px, 100%);
       margin: 28px auto 0;
       padding: 22px 26px;
       border-radius: 18px;
-      background: rgba(241,182,168,.06);
-      border: 1px solid rgba(241,182,168,.35);
-      color: #f1b6a8;
+      background: rgba(216,177,111,.06);
+      border: 1px solid rgba(216,177,111,.2);
+      color: #e8c98e;
       line-height: 1.7;
       text-align: center;
     }
 
     .natal-status.is-visible {
       display: block;
+    }
+
+    .natal-status.error {
+      color: #f1b6a8;
+      border-color: rgba(241,182,168,.35);
+      background: rgba(241,182,168,.06);
     }
 
     .natal-result {
@@ -172,7 +153,7 @@
       text-transform: uppercase;
       letter-spacing: .25em;
       font-size: .85rem;
-      margin-bottom: 40px;
+      margin-bottom: 34px;
     }
 
     .natal-reading-expanded h2 {
@@ -180,22 +161,14 @@
       font-size: clamp(3rem, 5vw, 5rem);
       font-weight: 500;
       color: #f5f1eb;
-      margin-bottom: 26px;
-    }
-
-    .natal-phrase {
-      font-size: 1.35rem;
-      color: #d8d0c4;
-      margin-bottom: 55px;
-      font-style: italic;
-      line-height: 1.8;
+      margin-bottom: 24px;
     }
 
     .natal-meta {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 24px;
-      margin-bottom: 64px;
+      margin: 52px 0 60px;
     }
 
     .natal-meta div {
@@ -222,112 +195,58 @@
       font-weight: 500;
     }
 
-    .natal-reading-expanded section {
-      margin-bottom: 48px;
-    }
-
-    .natal-reading-expanded h3 {
-      font-family: "Cormorant Garamond", serif;
-      font-size: 2rem;
-      font-weight: 500;
-      color: #f5f1eb;
-      margin-bottom: 18px;
-    }
-
-    .natal-reading-expanded section p {
-      max-width: 760px;
+    .interpretation-output {
+      max-width: 820px;
       margin: 0 auto;
       color: #d8d0c4;
       line-height: 1.9;
       font-size: 1.08rem;
+      text-align: left;
+      white-space: pre-wrap;
     }
 
-    .deep-section {
-      width: 100%;
-      padding-top: 110px;
-    }
-
-    .deep-section h2 {
-      font-size: clamp(3rem, 6vw, 5rem);
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    .deep-intro {
-      max-width: 760px;
-      margin: 0 auto 48px;
-      color: #d8d0c4;
-      font-size: 1.08rem;
-      line-height: 1.9;
-      text-align: center;
-    }
-
-    .deep-price {
-      max-width: 560px;
-      margin: 0 auto 36px;
-      padding: 30px;
-      border: 1px solid rgba(216,177,111,.18);
-      border-radius: 24px;
-      background: rgba(216,177,111,.04);
-      text-align: center;
-    }
-
-    .deep-price span {
-      display: block;
-      color: #e8c98e;
-      text-transform: uppercase;
-      letter-spacing: .18em;
-      font-size: .75rem;
-      margin-bottom: 12px;
-    }
-
-    .deep-price strong {
-      display: block;
+    .interpretation-output strong,
+    .interpretation-output b {
       color: #f5f1eb;
-      font-size: 1.7rem;
-      margin-bottom: 10px;
     }
 
-    .deep-price p {
-      color: #d8d0c4;
-      line-height: 1.7;
-      margin: 0;
-    }
-
-    .payment-box {
-      margin: 42px 0 30px;
-      padding: 42px;
-      background: #050505;
-      border: 1px solid rgba(216,177,111,.2);
-      border-radius: 26px;
+    .paid-box {
+      max-width: 840px;
+      margin: 48px auto 0;
+      padding: 38px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at top, rgba(216,177,111,.10), transparent 45%),
+        rgba(8,8,8,.96);
+      border: 1px solid rgba(216,177,111,.25);
       text-align: center;
     }
 
-    .payment-box h3 {
+    .paid-box h3 {
       font-family: "Cormorant Garamond", serif;
-      font-size: 2.6rem;
+      font-size: 2.8rem;
       color: #f5f1eb;
       margin-bottom: 18px;
     }
 
-    .payment-box p {
-      max-width: 680px;
-      margin: 0 auto 24px;
+    .paid-box p {
       color: #d8d0c4;
       line-height: 1.8;
+      max-width: 680px;
+      margin: 0 auto 22px;
     }
 
-    .hidden-field {
-      display: none;
-    }
-
-    .form-note,
-    .natal-disclaimer {
-      margin-top: 28px;
-      color: #9c9488;
-      font-size: .92rem;
-      line-height: 1.7;
-      text-align: center;
+    .price-pill {
+      display: inline-block;
+      margin: 14px auto 26px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(216,177,111,.08);
+      border: 1px solid rgba(216,177,111,.24);
+      color: #e8c98e;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: .82rem;
     }
 
     .natal-disclaimer {
@@ -335,6 +254,18 @@
       margin: 56px auto 0;
       padding-top: 36px;
       border-top: 1px solid rgba(216,177,111,.16);
+      color: #9c9488;
+      font-size: .92rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .print-note {
+      color: #9c9488;
+      font-size: .92rem;
+      line-height: 1.7;
+      margin-top: 22px;
+      text-align: center;
     }
 
     @media (max-width: 768px) {
@@ -347,7 +278,8 @@
       }
 
       .natal-box,
-      .deep-box {
+      .natal-reading-expanded,
+      .paid-box {
         padding: 32px;
       }
 
@@ -356,12 +288,64 @@
         min-width: unset;
       }
 
-      .natal-reading-expanded {
-        padding: 50px 28px;
-      }
-
       .natal-meta {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+
+      .site-header,
+      .natal-box,
+      .paid-box,
+      .natal-status,
+      .natal-disclaimer,
+      .print-note,
+      .no-print {
+        display: none !important;
+      }
+
+      .natal-page {
+        padding: 0 !important;
+        background: #fff !important;
+      }
+
+      .natal-result {
+        width: 100% !important;
+        margin: 0 !important;
+      }
+
+      .natal-reading-expanded {
+        border: none !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #111 !important;
+        padding: 20px !important;
+      }
+
+      .natal-reading-expanded h2,
+      .natal-reading-expanded strong,
+      .interpretation-output strong {
+        color: #111 !important;
+      }
+
+      .natal-reading-expanded > span,
+      .natal-meta small {
+        color: #7a5a22 !important;
+      }
+
+      .interpretation-output,
+      .natal-meta strong {
+        color: #111 !important;
+      }
+
+      .natal-meta div {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
       }
     }
   </style>
@@ -380,7 +364,7 @@
     <a href="index.html#contacto">Contacto</a>
   </nav>
 
-  <a href="#analisis-profundo" class="header-cta">Análisis profundo</a>
+  <a href="lecturas.html" class="header-cta">Solicitar lectura</a>
 </header>
 
 <main>
@@ -393,9 +377,10 @@
     <h1>Mapa Inicial del Alma</h1>
 
     <p class="natal-intro">
-      Ingresa tus datos de nacimiento para recibir una visión simbólica inicial de tu energía solar.
-      Esta lectura gratuita es una puerta de entrada: no reemplaza una carta natal completa ni calcula
-      todos los elementos astrológicos.
+      Ingresa tus datos de nacimiento para recibir una visión simbólica inicial.
+      La lectura gratuita trabaja con signo solar y numerología básica.
+      El Análisis Natal Profundo desbloquea una interpretación ampliada sobre misión,
+      propósito, amor, karma, vocación y ciclo actual.
     </p>
 
     <div class="natal-box">
@@ -408,7 +393,7 @@
 
         <div class="natal-field">
           <label for="natal-date">Fecha de nacimiento</label>
-          <input type="date" id="natal-date">
+          <input type="date" id="natal-date" required>
         </div>
 
         <div class="natal-field">
@@ -421,16 +406,24 @@
           <input type="text" id="natal-place" placeholder="Ejemplo: Panamá, Panamá">
         </div>
 
+        <div class="natal-field full">
+          <label for="natal-focus">Enfoque opcional</label>
+          <textarea
+            id="natal-focus"
+            placeholder="Ejemplo: quiero comprender mi propósito, mis patrones en el amor o mi etapa actual."
+          ></textarea>
+        </div>
+
       </div>
 
       <div class="natal-actions">
-        <button class="btn primary" type="button" onclick="generateNatalReading()">
-          Generar visión inicial
+        <button class="btn primary" type="button" id="basicNatalBtn">
+          Generar carta básica
         </button>
 
-        <a href="#analisis-profundo" class="btn secondary">
-          Ver análisis profundo
-        </a>
+        <button class="btn secondary" type="button" id="deepNatalBtn">
+          Análisis profundo · USD 19.99
+        </button>
       </div>
     </div>
 
@@ -438,405 +431,344 @@
 
     <div id="natal-result" class="natal-result"></div>
 
-    <section id="analisis-profundo" class="deep-section">
-      <p class="section-kicker">Análisis pago</p>
-      <h2>Análisis Natal Profundo</h2>
-
-      <p class="deep-intro">
-        Una lectura personalizada para explorar tu mapa natal desde una mirada simbólica:
-        identidad, energía dominante, patrones, tensiones, vínculos, propósito y etapa actual.
-      </p>
-
-      <div class="deep-price">
-        <span>Pago único</span>
-        <strong>USD 75</strong>
-        <p>Entrega estimada: 5 a 7 días hábiles después de revisar la solicitud y el comprobante.</p>
-      </div>
-
-      <form
-        name="solicitud-claro"
-        method="POST"
-        action="/gracias.html"
-        data-netlify="true"
-        netlify-honeypot="bot-field"
-        enctype="multipart/form-data"
-        class="deep-box"
-      >
-        <input type="hidden" name="form-name" value="solicitud-claro">
-
-        <input
-          type="hidden"
-          name="subject"
-          data-remove-prefix
-          value="Nueva solicitud de Análisis Natal Profundo desde Calumira"
-        >
-
-        <input type="hidden" name="tipo-solicitud" value="Análisis Natal Profundo">
-        <input type="hidden" name="tipo-analisis" value="analisis-natal-profundo-75">
-        <input type="hidden" name="tiempo-estimado" value="5 a 7 días hábiles">
-        <input type="hidden" name="monto" value="USD 75">
-
-        <p class="hidden-field">
-          <label>
-            No llenar:
-            <input name="bot-field">
-          </label>
-        </p>
-
-        <div class="natal-grid">
-          <div class="natal-field">
-            <label for="paid-name">Nombre</label>
-            <input type="text" id="paid-name" name="nombre" placeholder="Tu nombre" required>
-          </div>
-
-          <div class="natal-field">
-            <label for="paid-email">Correo electrónico</label>
-            <input type="email" id="paid-email" name="email" placeholder="tuemail@correo.com" required>
-          </div>
-
-          <div class="natal-field">
-            <label for="paid-date">Fecha de nacimiento</label>
-            <input type="date" id="paid-date" name="fecha-nacimiento" required>
-          </div>
-
-          <div class="natal-field">
-            <label for="paid-time">Hora de nacimiento</label>
-            <input type="time" id="paid-time" name="hora-nacimiento">
-          </div>
-
-          <div class="natal-field full">
-            <label for="paid-place">Ciudad / País de nacimiento</label>
-            <input
-              type="text"
-              id="paid-place"
-              name="lugar-nacimiento"
-              placeholder="Ejemplo: Panamá, Panamá"
-              required
-            >
-          </div>
-
-          <div class="natal-field full">
-            <label for="paid-question">Enfoque del análisis</label>
-            <textarea
-              id="paid-question"
-              name="preguntas"
-              placeholder="Cuéntame qué deseas comprender: propósito, vínculos, trabajo, etapa actual, bloqueos, ciclos o una situación específica."
-              required
-            ></textarea>
-          </div>
-        </div>
-
-        <div class="payment-box">
-          <p class="section-kicker">Pago</p>
-
-          <h3>Realiza primero el pago</h3>
-
-          <p>
-            Antes de enviar tu solicitud, realiza el pago de USD 75 mediante PayPal.
-            Luego adjunta el comprobante en el formulario.
-          </p>
-
-          <a href="https://paypal.me/UmbralArcano" target="_blank" rel="noopener" class="btn primary">
-            Pagar con PayPal
-          </a>
-
-          <p class="form-note">
-            En PayPal, coloca manualmente el monto: USD 75.
-          </p>
-        </div>
-
-        <div class="natal-field full">
-          <label for="comprobante">Comprobante de pago</label>
-
-          <input
-            type="file"
-            id="comprobante"
-            name="comprobante"
-            accept=".jpg,.jpeg,.png,.pdf"
-            required
-          >
-
-          <small class="upload-note">
-            Adjunta una imagen o PDF del comprobante emitido por PayPal.
-            El envío completo debe pesar menos de 8 MB.
-          </small>
-        </div>
-
-        <div class="natal-actions">
-          <button type="submit" class="btn primary">
-            Enviar solicitud
-          </button>
-        </div>
-
-        <p class="form-note">
-          Al enviar tu solicitud, verás una confirmación con los tiempos estimados de entrega.
-        </p>
-      </form>
-
-      <p class="natal-disclaimer">
-        Las lecturas de Calumira son herramientas simbólicas de reflexión y autoconocimiento.
-        No sustituyen asesoría médica, psicológica, legal, financiera ni decisiones profesionales.
-      </p>
-    </section>
+    <p class="natal-disclaimer">
+      Las lecturas de Calumira son herramientas simbólicas de reflexión y autoconocimiento.
+      No sustituyen asesoría médica, psicológica, legal, financiera ni decisiones profesionales.
+      La carta natal básica no calcula casas, grados exactos, ascendente ni posiciones planetarias completas.
+    </p>
 
   </section>
 </main>
 
-<footer id="contacto" class="footer">
-  <div>
-    <h3>CALUMIRA</h3>
-    <p>Tarot · Astrología · Autoconocimiento</p>
-  </div>
-
-  <div>
-    <p>Herramientas</p>
-    <a href="tarot.html">El Oráculo</a>
-    <a href="carta-dia.html">Carta del Día</a>
-    <a href="numerologia.html">Numerología</a>
-    <a href="natal.html">Carta Natal</a>
-  </div>
-
-  <div>
-    <p>Análisis</p>
-    <a href="lecturas.html">Método C.L.A.R.O.</a>
-    <a href="#analisis-profundo">Análisis Natal Profundo</a>
-  </div>
-
-  <div>
-    <p>Conecta</p>
-    <a href="mailto:contacto@calumira.com">Email</a>
-    <a href="#">Instagram</a>
-    <a href="#">WhatsApp</a>
-  </div>
-</footer>
-
 <script>
-  const natalReadings = {
-    aries: {
-      name: "Aries",
-      symbol: "♈",
-      phrase: "Tu fuego inicial viene a abrir caminos, no a pedir permiso.",
-      energy: "Aries marca una energía de inicio, impulso y acción directa. En ti hay una fuerza que necesita moverse, decidir y conquistar terreno propio.",
-      shadow: "El reto aparece cuando la urgencia domina la claridad. Puedes desgastarte si reaccionas antes de escuchar lo que realmente necesitas.",
-      orientation: "Tu camino se ordena cuando eliges una dirección concreta y actúas con valentía, pero sin quemar etapas."
-    },
-    tauro: {
-      name: "Tauro",
-      symbol: "♉",
-      phrase: "Tu tierra recuerda que lo verdadero se construye con presencia.",
-      energy: "Tauro habla de estabilidad, cuerpo, valor personal y construcción paciente. Tu energía busca seguridad, belleza y resultados que puedan sostenerse.",
-      shadow: "El reto aparece cuando confundes estabilidad con resistencia al cambio. Aferrarte demasiado puede cerrar puertas necesarias.",
-      orientation: "Tu camino se fortalece cuando honras tus ritmos, pero permites que la vida te mueva hacia una versión más fértil de ti."
-    },
-    geminis: {
-      name: "Géminis",
-      symbol: "♊",
-      phrase: "Tu aire abre preguntas donde otros solo ven respuestas fijas.",
-      energy: "Géminis marca curiosidad, palabra, aprendizaje y movimiento mental. Tu energía necesita explorar, conectar ideas y comprender desde muchos ángulos.",
-      shadow: "El reto aparece cuando la mente se dispersa o cuando intentas resolver con pensamiento lo que pide presencia emocional.",
-      orientation: "Tu camino se aclara cuando eliges una pregunta central y usas tu inteligencia para ordenar, no para escapar."
-    },
-    cancer: {
-      name: "Cáncer",
-      symbol: "♋",
-      phrase: "Tu agua protege lo que ama, pero también debe aprender a cuidarse.",
-      energy: "Cáncer habla de sensibilidad, memoria, hogar interno y vínculos profundos. Tu energía percibe matices emocionales que otros pasan por alto.",
-      shadow: "El reto aparece cuando cargas demasiado con lo ajeno o cuando el pasado decide por ti.",
-      orientation: "Tu camino se sana cuando aprendes a proteger tu mundo emocional sin encerrarte en él."
-    },
-    leo: {
-      name: "Leo",
-      symbol: "♌",
-      phrase: "Tu fuego no vino a esconderse: vino a crear desde el corazón.",
-      energy: "Leo marca expresión, creatividad, brillo propio y liderazgo desde la presencia. Tu energía necesita sentirse viva, vista y conectada con lo que ama.",
-      shadow: "El reto aparece cuando buscas validación externa o cuando tu orgullo impide mostrar vulnerabilidad.",
-      orientation: "Tu camino se abre cuando creas desde autenticidad, no desde necesidad de aprobación."
-    },
-    virgo: {
-      name: "Virgo",
-      symbol: "♍",
-      phrase: "Tu tierra transforma el caos en orden útil.",
-      energy: "Virgo habla de análisis, servicio, precisión y mejora constante. Tu energía encuentra sentido al ordenar, depurar y volver práctico lo complejo.",
-      shadow: "El reto aparece cuando la exigencia se vuelve juicio o cuando esperas perfección antes de avanzar.",
-      orientation: "Tu camino se equilibra cuando usas tu claridad para construir, no para castigarte."
-    },
-    libra: {
-      name: "Libra",
-      symbol: "♎",
-      phrase: "Tu aire busca armonía, pero tu alma también necesita decisión.",
-      energy: "Libra marca vínculos, belleza, equilibrio y sentido de justicia. Tu energía percibe la dinámica entre las partes y busca crear acuerdos.",
-      shadow: "El reto aparece cuando postergas decisiones para evitar incomodar o cuando pierdes tu centro por sostener la paz.",
-      orientation: "Tu camino se fortalece cuando eliges desde tu verdad, no solo desde lo que mantiene todo tranquilo."
-    },
-    escorpio: {
-      name: "Escorpio",
-      symbol: "♏",
-      phrase: "Tu agua no teme la profundidad: nació para transformar.",
-      energy: "Escorpio habla de intensidad, intuición, poder emocional y procesos de renacimiento. Tu energía ve lo oculto y no se conforma con superficies.",
-      shadow: "El reto aparece cuando la desconfianza, el control o el silencio te aíslan de lo que podría sanar.",
-      orientation: "Tu camino se libera cuando transformas la intensidad en conciencia y no en defensa."
-    },
-    sagitario: {
-      name: "Sagitario",
-      symbol: "♐",
-      phrase: "Tu fuego busca sentido más allá de las fronteras conocidas.",
-      energy: "Sagitario marca expansión, fe, búsqueda, enseñanza y visión. Tu energía necesita horizonte, aprendizaje y libertad para crecer.",
-      shadow: "El reto aparece cuando huyes de lo concreto o cuando conviertes la libertad en evasión de compromisos necesarios.",
-      orientation: "Tu camino se ordena cuando unes visión con responsabilidad y eliges una dirección real."
-    },
-    capricornio: {
-      name: "Capricornio",
-      symbol: "♑",
-      phrase: "Tu tierra sabe que el destino también se construye.",
-      energy: "Capricornio habla de estructura, madurez, ambición y responsabilidad. Tu energía necesita propósito, avance y resultados que tengan peso.",
-      shadow: "El reto aparece cuando cargas con demasiado o cuando solo te permites valer por lo que logras.",
-      orientation: "Tu camino se suaviza cuando construyes con disciplina, pero también con permiso para descansar y recibir."
-    },
-    acuario: {
-      name: "Acuario",
-      symbol: "♒",
-      phrase: "Tu aire ve futuro donde otros solo ven costumbre.",
-      energy: "Acuario marca visión, diferencia, libertad mental y cambio colectivo. Tu energía necesita autenticidad, ideas propias y espacio para pensar distinto.",
-      shadow: "El reto aparece cuando te desconectas de lo emocional o cuando te aíslas para proteger tu diferencia.",
-      orientation: "Tu camino se potencia cuando tus ideas encuentran cauce humano, vínculo y acción concreta."
-    },
-    piscis: {
-      name: "Piscis",
-      symbol: "♓",
-      phrase: "Tu agua escucha lo invisible y traduce lo que el alma siente.",
-      energy: "Piscis habla de intuición, sensibilidad, imaginación y conexión espiritual. Tu energía percibe capas sutiles y necesita crear sentido desde lo profundo.",
-      shadow: "El reto aparece cuando absorbes demasiado o cuando la fantasía reemplaza límites necesarios.",
-      orientation: "Tu camino se aclara cuando unes intuición con límites y sensibilidad con dirección."
-    }
-  };
+  const NATAL_ENDPOINT = "/.netlify/functions/natal-ai";
+  const PAYPAL_CREATE_ENDPOINT = "/.netlify/functions/paypal-create-order";
+  const PAYPAL_CAPTURE_ENDPOINT = "/.netlify/functions/paypal-capture-order";
 
-  function generateNatalReading() {
-    const name = document.getElementById("natal-name").value.trim();
-    const date = document.getElementById("natal-date").value;
-    const time = document.getElementById("natal-time").value;
-    const place = document.getElementById("natal-place").value.trim();
-    const result = document.getElementById("natal-result");
-    const status = document.getElementById("natal-status");
+  const PRODUCTO_NATAL = "analisis_natal_profundo";
+  const PENDING_KEY = "calumira_natal_pending";
 
-    if (!date) {
-      showNatalStatus("Ingresa tu fecha de nacimiento para generar la visión inicial.");
+  const basicNatalBtn = document.getElementById("basicNatalBtn");
+  const deepNatalBtn = document.getElementById("deepNatalBtn");
+  const natalStatus = document.getElementById("natal-status");
+  const natalResult = document.getElementById("natal-result");
+
+  basicNatalBtn.addEventListener("click", generateBasicNatal);
+  deepNatalBtn.addEventListener("click", startDeepNatalPayment);
+
+  window.addEventListener("DOMContentLoaded", handlePayPalReturn);
+
+  async function generateBasicNatal() {
+    const payload = getNatalPayload();
+
+    if (!payload.fecha_nacimiento) {
+      showStatus("Ingresa tu fecha de nacimiento para generar la carta básica.", true);
       return;
     }
 
-    hideNatalStatus();
+    setButtonsLoading(true, "Generando carta...");
 
-    const signKey = getSunSignKey(date);
-    const reading = natalReadings[signKey];
+    try {
+      hideStatus();
+      natalResult.innerHTML = "";
 
-    const displayName = name || "Tu mapa";
-    const displayTime = time || "No indicada";
-    const displayPlace = place || "No indicado";
+      const data = await postJson(NATAL_ENDPOINT, {
+        ...payload,
+        tipo_lectura: "basica"
+      });
 
-    result.innerHTML = `
-      <article class="natal-reading-expanded">
-        <span>Visión inicial</span>
+      renderNatalReading(data, {
+        isPaid: false
+      });
 
-        <h2>${reading.symbol} ${escapeHtml(reading.name)}</h2>
+      showStatus("Carta natal básica generada.", false);
+    } catch (error) {
+      showStatus(error.message || "No se pudo generar la carta natal básica.", true);
+    } finally {
+      setButtonsLoading(false);
+    }
+  }
 
-        <p class="natal-phrase">
-          “${escapeHtml(reading.phrase)}”
-        </p>
+  async function startDeepNatalPayment() {
+    const payload = getNatalPayload();
+
+    if (!payload.fecha_nacimiento) {
+      showStatus("Ingresa tu fecha de nacimiento antes de abrir el Análisis Natal Profundo.", true);
+      return;
+    }
+
+    localStorage.setItem(PENDING_KEY, JSON.stringify(payload));
+
+    setButtonsLoading(true, "Abriendo PayPal...");
+
+    try {
+      hideStatus();
+
+      const data = await postJson(PAYPAL_CREATE_ENDPOINT, {
+        producto_id: PRODUCTO_NATAL
+      });
+
+      const approvalUrl = data?.paypal?.approval_url;
+
+      if (!approvalUrl) {
+        throw new Error("PayPal no devolvió el enlace de aprobación.");
+      }
+
+      window.location.href = approvalUrl;
+    } catch (error) {
+      showStatus(error.message || "No se pudo iniciar el pago.", true);
+      setButtonsLoading(false);
+    }
+  }
+
+  async function handlePayPalReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const paypalStatus = params.get("paypal");
+    const producto = params.get("producto");
+
+    if (!paypalStatus || producto !== PRODUCTO_NATAL) {
+      return;
+    }
+
+    if (paypalStatus === "cancel") {
+      showStatus("El Análisis Natal Profundo fue cancelado. No se realizó ningún cargo.", true);
+      cleanPayPalUrl();
+      return;
+    }
+
+    const paypalOrderId = params.get("token");
+
+    if (paypalStatus !== "success" || !paypalOrderId) {
+      showStatus("No pudimos confirmar el retorno de PayPal.", true);
+      cleanPayPalUrl();
+      return;
+    }
+
+    const pendingRaw = localStorage.getItem(PENDING_KEY);
+
+    if (!pendingRaw) {
+      showStatus("No encontramos los datos de nacimiento para generar el análisis. Si el pago fue aprobado, contáctanos para revisarlo.", true);
+      cleanPayPalUrl();
+      return;
+    }
+
+    let pendingPayload;
+
+    try {
+      pendingPayload = JSON.parse(pendingRaw);
+    } catch {
+      showStatus("Los datos guardados no pudieron leerse. Si el pago fue aprobado, contáctanos para revisarlo.", true);
+      cleanPayPalUrl();
+      return;
+    }
+
+    setButtonsLoading(true, "Generando análisis...");
+    showStatus("Pago detectado. Estamos generando tu Análisis Natal Profundo...", false);
+
+    try {
+      const captureData = await postJson(PAYPAL_CAPTURE_ENDPOINT, {
+        paypal_order_id: paypalOrderId
+      });
+
+      if (!captureData.ok) {
+        throw new Error(captureData.message || "No se pudo capturar el pago.");
+      }
+
+      const natalData = await postJson(NATAL_ENDPOINT, {
+        ...pendingPayload,
+        tipo_lectura: "profundo",
+        paypal_order_id: paypalOrderId
+      });
+
+      renderNatalReading(natalData, {
+        isPaid: true
+      });
+
+      localStorage.removeItem(PENDING_KEY);
+      showStatus("Tu Análisis Natal Profundo está listo.", false);
+      cleanPayPalUrl();
+    } catch (error) {
+      showStatus(error.message || "No se pudo completar el Análisis Natal Profundo. Si el pago fue aprobado, contáctanos para revisarlo.", true);
+    } finally {
+      setButtonsLoading(false);
+    }
+  }
+
+  function getNatalPayload() {
+    return {
+      nombre: document.getElementById("natal-name").value.trim(),
+      fecha_nacimiento: document.getElementById("natal-date").value,
+      hora_nacimiento: document.getElementById("natal-time").value,
+      lugar_nacimiento: document.getElementById("natal-place").value.trim(),
+      enfoque: document.getElementById("natal-focus").value.trim(),
+      pregunta: document.getElementById("natal-focus").value.trim(),
+      sesion_id: getSessionId()
+    };
+  }
+
+  function renderNatalReading(data, options) {
+    const natal = data.natal || {};
+    const texto = data?.interpretacion?.texto || "No se recibió interpretación.";
+    const isPaid = Boolean(options && options.isPaid);
+
+    natalResult.innerHTML = `
+      <article id="natalPrintable" class="natal-reading-expanded">
+        <span>${isPaid ? "Análisis Natal Profundo" : "Carta natal básica"}</span>
+
+        <h2>${escapeHtml(natal.simbolo || "☉")} ${escapeHtml(natal.signo_solar || "Mapa natal")}</h2>
 
         <div class="natal-meta">
           <div>
             <small>Nombre</small>
-            <strong>${escapeHtml(displayName)}</strong>
+            <strong>${escapeHtml(natal.nombre || "Consultante")}</strong>
           </div>
 
           <div>
             <small>Fecha</small>
-            <strong>${escapeHtml(formatDate(date))}</strong>
+            <strong>${escapeHtml(formatDate(natal.fecha_nacimiento))}</strong>
           </div>
 
           <div>
             <small>Hora</small>
-            <strong>${escapeHtml(displayTime)}</strong>
+            <strong>${escapeHtml(natal.hora_nacimiento || "No indicada")}</strong>
           </div>
 
           <div>
             <small>Lugar</small>
-            <strong>${escapeHtml(displayPlace)}</strong>
+            <strong>${escapeHtml(natal.lugar_nacimiento || "No indicado")}</strong>
+          </div>
+
+          <div>
+            <small>Elemento</small>
+            <strong>${escapeHtml(natal.elemento || "No registrado")}</strong>
+          </div>
+
+          <div>
+            <small>Número de vida</small>
+            <strong>${escapeHtml(String(natal.numero_vida || ""))}</strong>
           </div>
         </div>
 
-        <section>
-          <h3>Energía solar</h3>
-          <p>${escapeHtml(reading.energy)}</p>
-        </section>
+        <div class="interpretation-output">${formatInterpretation(texto)}</div>
 
-        <section>
-          <h3>Punto de atención</h3>
-          <p>${escapeHtml(reading.shadow)}</p>
-        </section>
+        ${
+          isPaid
+            ? `
+              <div class="natal-actions no-print">
+                <button type="button" class="btn primary" onclick="downloadNatalPdf()">
+                  Descargar PDF
+                </button>
+              </div>
 
-        <section>
-          <h3>Orientación inicial</h3>
-          <p>${escapeHtml(reading.orientation)}</p>
-        </section>
+              <p class="print-note no-print">
+                Se abrirá la ventana de impresión. Elige “Guardar como PDF”.
+              </p>
+            `
+            : `
+              <div class="paid-box no-print">
+                <h3>Desbloquea tu análisis profundo</h3>
 
-        <section>
-          <h3>Para profundizar</h3>
-          <p>
-            Esta visión trabaja principalmente con tu signo solar. Para mirar ascendente, luna,
-            casas, ciclos y patrones personales, solicita el Análisis Natal Profundo.
-          </p>
-        </section>
+                <p>
+                  La carta básica muestra tu puerta de entrada. El Análisis Natal Profundo amplía
+                  la lectura hacia misión, numerología, propósito, amor, karma, vocación y ciclo actual.
+                </p>
 
-        <div class="natal-actions">
-          <a href="#analisis-profundo" class="btn primary">Solicitar análisis profundo</a>
-        </div>
+                <span class="price-pill">Pago único · USD 19.99</span>
+
+                <div class="natal-actions">
+                  <button type="button" class="btn primary" onclick="startDeepNatalPayment()">
+                    Desbloquear Análisis Natal Profundo
+                  </button>
+                </div>
+              </div>
+            `
+        }
       </article>
     `;
 
-    prefillPaidForm(name, date, time, place);
-    result.scrollIntoView({ behavior: "smooth", block: "start" });
+    natalResult.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function getSunSignKey(dateValue) {
-    const date = new Date(dateValue + "T00:00:00");
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-
-    if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return "aries";
-    if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return "tauro";
-    if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return "geminis";
-    if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return "cancer";
-    if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return "leo";
-    if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return "virgo";
-    if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return "libra";
-    if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return "escorpio";
-    if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return "sagitario";
-    if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return "capricornio";
-    if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return "acuario";
-    return "piscis";
+  function downloadNatalPdf() {
+    window.print();
   }
 
-  function prefillPaidForm(name, date, time, place) {
-    if (name) document.getElementById("paid-name").value = name;
-    if (date) document.getElementById("paid-date").value = date;
-    if (time) document.getElementById("paid-time").value = time;
-    if (place) document.getElementById("paid-place").value = place;
+  async function postJson(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.message || "La solicitud no pudo completarse.");
+    }
+
+    return data;
   }
 
-  function showNatalStatus(message) {
-    const status = document.getElementById("natal-status");
-    status.textContent = message;
-    status.classList.add("is-visible");
+  function setButtonsLoading(isLoading, label) {
+    basicNatalBtn.disabled = isLoading;
+    deepNatalBtn.disabled = isLoading;
+
+    if (isLoading) {
+      basicNatalBtn.dataset.originalText = basicNatalBtn.dataset.originalText || basicNatalBtn.textContent;
+      deepNatalBtn.dataset.originalText = deepNatalBtn.dataset.originalText || deepNatalBtn.textContent;
+
+      basicNatalBtn.textContent = label || "Procesando...";
+      deepNatalBtn.textContent = label || "Procesando...";
+      return;
+    }
+
+    basicNatalBtn.textContent = basicNatalBtn.dataset.originalText || "Generar carta básica";
+    deepNatalBtn.textContent = deepNatalBtn.dataset.originalText || "Análisis profundo · USD 19.99";
   }
 
-  function hideNatalStatus() {
-    const status = document.getElementById("natal-status");
-    status.textContent = "";
-    status.classList.remove("is-visible");
+  function showStatus(message, isError) {
+    natalStatus.textContent = message;
+    natalStatus.classList.add("is-visible");
+
+    if (isError) {
+      natalStatus.classList.add("error");
+    } else {
+      natalStatus.classList.remove("error");
+    }
   }
 
-  function formatDate(dateValue) {
-    const date = new Date(dateValue + "T00:00:00");
+  function hideStatus() {
+    natalStatus.textContent = "";
+    natalStatus.classList.remove("is-visible", "error");
+  }
+
+  function cleanPayPalUrl() {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  function getSessionId() {
+    const key = "calumira_session_id";
+    let sessionId = localStorage.getItem(key);
+
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      localStorage.setItem(key, sessionId);
+    }
+
+    return sessionId;
+  }
+
+  function formatDate(value) {
+    if (!value) return "No indicada";
+
+    const date = new Date(value + "T00:00:00");
+
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
     return date.toLocaleDateString("es-PA", {
       year: "numeric",
       month: "long",
@@ -844,8 +776,14 @@
     });
   }
 
+  function formatInterpretation(text) {
+    return escapeHtml(text)
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br>");
+  }
+
   function escapeHtml(value) {
-    return String(value)
+    return String(value || "")
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
