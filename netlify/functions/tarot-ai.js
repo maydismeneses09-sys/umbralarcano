@@ -736,7 +736,7 @@ ${topicRules}
 Estructura obligatoria:
 1. Mensaje central
 2. Lo que esta carta señala
-3. Consejo breve
+3. Consejo
 4. Pregunta de reflexión
 
 Extensión máxima:
