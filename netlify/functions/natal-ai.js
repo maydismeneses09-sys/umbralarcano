@@ -200,8 +200,8 @@ async function handleBasicReading({ payload, profile, startedAt }) {
   const interpretacion = await saveNatalInterpretation({
     consultaId: consulta.id,
     proveedorIa: "local",
-    modelo: "calumira_natal_basico_v1",
-    prompt: "Lectura natal básica generada con reglas simbólicas locales.",
+    modelo: "calumira_natal_basico_v2",
+    prompt: "Lectura natal básica generada con reglas simbólicas locales y respuesta al enfoque del consultante.",
     respuesta: texto,
     tokens: null,
     duracionMs: Date.now() - startedAt,
@@ -210,12 +210,13 @@ async function handleBasicReading({ payload, profile, startedAt }) {
       signo_solar: profile.signo.name,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
+      pregunta: payload.pregunta || null,
     },
   });
 
   return response(200, {
     ok: true,
-    etapa: "natal_basic_generated_v1",
+    etapa: "natal_basic_generated_v2",
     consulta_id: consulta.id,
     tipo_lectura: "basica",
     natal: publicNatalProfile(profile),
@@ -261,6 +262,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       signo_solar: profile.signo.name,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
+      pregunta: payload.pregunta || null,
       formato: "pantalla_pdf",
     },
   });
@@ -373,7 +375,7 @@ async function saveNatalConsulta({
 
     datos: {
       perfil: profile,
-      version: "calumira_natal_v1",
+      version: "calumira_natal_v2",
     },
   };
 
@@ -486,7 +488,7 @@ async function callGroq(prompt) {
           {
             role: "system",
             content:
-              "Eres el motor simbólico de Calumira. Escribes en español, con tono claro, profundo, sobrio y orientador. No afirmas destinos absolutos. No das asesoría médica, legal, financiera ni psicológica. No mencionas sistemas internos, IA, Groq, Supabase ni PayPal.",
+              "Eres el motor simbólico de Calumira. Escribes en español, con tono claro, profundo, sobrio y orientador. Respondes el enfoque concreto de la persona sin inventar hechos verificables ni afirmar destinos absolutos. No das asesoría médica, legal, financiera ni psicológica. No mencionas sistemas internos, IA, Groq, Supabase ni PayPal.",
           },
           {
             role: "user",
@@ -563,6 +565,14 @@ function buildBasicNatalText(payload, profile) {
   const signo = profile.signo;
   const numeroVida = profile.numerologia.numeroVida;
   const anioPersonal = profile.numerologia.anioPersonal;
+  const enfoque = payload.pregunta || payload.enfoque || "";
+
+  const enfoqueRespuesta = buildBasicFocusResponse({
+    enfoque,
+    signo,
+    numeroVida,
+    anioPersonal,
+  });
 
   return `Visión inicial de ${profile.nombre}
 
@@ -574,7 +584,98 @@ Tu número de vida es ${numeroVida}. ${getLifePathMeaning(numeroVida)}
 
 Tu año personal actual es ${anioPersonal}. ${getPersonalYearMeaning(anioPersonal)}
 
-Esta lectura básica muestra solo una primera puerta simbólica: tu signo solar, tu energía dominante y una señal numerológica inicial. Para mirar misión, propósito, amor, karma, vocación, patrones repetitivos y orientación profunda, puedes desbloquear el Análisis Natal Profundo.`;
+${enfoqueRespuesta}
+
+Orientación inicial:
+Esta carta básica no busca darte una sentencia fija, sino una primera lectura simbólica de tu energía. Te muestra el punto de partida: cómo tiendes a moverte, qué patrón debes observar y desde dónde puedes tomar una mejor decisión.
+
+Para profundizar:
+El Análisis Natal Profundo amplía esta lectura hacia misión, propósito, amor, karma, vocación, patrones repetitivos y ciclo actual.`;
+}
+
+function buildBasicFocusResponse({ enfoque, signo, numeroVida, anioPersonal }) {
+  const cleanFocus = String(enfoque || "").trim();
+
+  if (!cleanFocus) {
+    return `Mensaje central:
+Tu mapa inicial sugiere que ahora necesitas observar cómo tu energía solar, tu número de vida y tu ciclo actual se combinan. No se trata solo de saber “quién eres”, sino de mirar qué parte de ti necesita dirección, orden o apertura.`;
+  }
+
+  const lower = cleanFocus.toLowerCase();
+
+  const isLove =
+    lower.includes("amor") ||
+    lower.includes("pareja") ||
+    lower.includes("casar") ||
+    lower.includes("casarme") ||
+    lower.includes("matrimonio") ||
+    lower.includes("relación") ||
+    lower.includes("relacion") ||
+    lower.includes("vínculo") ||
+    lower.includes("vinculo") ||
+    lower.includes("me quiere") ||
+    lower.includes("me ama");
+
+  const isPurpose =
+    lower.includes("propósito") ||
+    lower.includes("proposito") ||
+    lower.includes("misión") ||
+    lower.includes("mision") ||
+    lower.includes("camino") ||
+    lower.includes("destino") ||
+    lower.includes("vida");
+
+  const isWork =
+    lower.includes("trabajo") ||
+    lower.includes("vocación") ||
+    lower.includes("vocacion") ||
+    lower.includes("carrera") ||
+    lower.includes("dinero") ||
+    lower.includes("negocio") ||
+    lower.includes("profesión") ||
+    lower.includes("profesion");
+
+  if (isLove) {
+    return `Respuesta simbólica a tu enfoque:
+Preguntas: “${cleanFocus}”.
+
+Esta carta básica no puede decirte el nombre exacto de la persona con quien te casarás ni fijar un destino cerrado. Lo que sí muestra es el tipo de vínculo que tu energía tiende a buscar y el aprendizaje que debes mirar antes de elegir desde el corazón.
+
+Desde ${signo.name}, tu forma de amar necesita coherencia con tu identidad real. Si una relación te obliga a apagar tu centro, perseguir validación o sostener una versión falsa de ti, no es un vínculo que te ordene. Tu número de vida ${numeroVida} añade una clave importante: tus relaciones deben ayudarte a crecer, no solo a sentir intensidad.
+
+El amor que más te conviene no es necesariamente el más dramático ni el más inmediato, sino el que te permite actuar con más claridad, madurez y paz interna. En tu ciclo actual, marcado por el año personal ${anioPersonal}, la señal no está en forzar una respuesta, sino en observar qué vínculos te muestran reciprocidad, estabilidad emocional y dirección compartida.`;
+  }
+
+  if (isPurpose) {
+    return `Respuesta simbólica a tu enfoque:
+Preguntas: “${cleanFocus}”.
+
+Desde ${signo.name}, tu propósito no aparece como una sola etiqueta, sino como una forma de usar tu energía. Tu mapa inicial sugiere que tu camino se abre cuando dejas de preguntarte únicamente “qué debo hacer” y empiezas a mirar “desde qué parte de mí debo construir”.
+
+Tu número de vida ${numeroVida} señala un aprendizaje central que se repite en tus decisiones, vínculos y proyectos. El año personal ${anioPersonal} muestra el clima de etapa: no define todo tu futuro, pero sí marca qué tipo de movimiento te conviene priorizar ahora.
+
+La orientación es clara: busca aquello que combine identidad, utilidad y dirección. Si algo te expande pero te desordena, todavía necesita estructura. Si algo te da seguridad pero te apaga, quizá ya cumplió su ciclo.`;
+  }
+
+  if (isWork) {
+    return `Respuesta simbólica a tu enfoque:
+Preguntas: “${cleanFocus}”.
+
+En trabajo y vocación, ${signo.name} muestra cómo tiendes a avanzar, decidir y sostener tu energía. Esta carta básica sugiere que tu camino profesional mejora cuando alineas tu forma natural de actuar con una estructura que te permita crecer sin traicionarte.
+
+Tu número de vida ${numeroVida} habla de una lección profunda alrededor de tu manera de construir resultados. El año personal ${anioPersonal} indica el tono del ciclo actual: puede pedir inicio, orden, cierre, expansión o revisión, según la etapa en la que estés.
+
+La clave no es elegir solo por presión externa. La clave es mirar qué actividad te permite usar mejor tus talentos, sostener tu energía y avanzar con más claridad.`;
+  }
+
+  return `Respuesta simbólica a tu enfoque:
+Preguntas: “${cleanFocus}”.
+
+Tu carta básica no responde con una sentencia absoluta, pero sí ofrece una orientación inicial. Desde ${signo.name}, tu energía necesita mirar esta situación desde la identidad: qué parte de ti está actuando con claridad y qué parte está reaccionando desde miedo, urgencia o costumbre.
+
+Tu número de vida ${numeroVida} muestra el aprendizaje de fondo. El año personal ${anioPersonal} señala el clima actual de tu proceso. Juntos sugieren que la respuesta no está solo en lo externo, sino en cómo estás interpretando lo que ocurre y desde dónde estás tomando decisiones.
+
+La señal principal es esta: no fuerces una respuesta antes de ordenar tu centro. Observa qué te da paz, qué te drena, qué se repite y qué decisión te devuelve poder personal.`;
 }
 
 function buildDeepNatalPrompt(payload, profile) {
@@ -601,15 +702,25 @@ Base simbólica calculada:
 
 Instrucciones:
 Escribe una lectura profunda, directa y útil para la persona.
+Responde de forma clara el enfoque personal indicado, sin evadirlo.
 Habla en segunda persona: tú, tu, te.
 No uses "nosotros", "podemos", "en este espacio" ni frases genéricas de relleno.
 No afirmes destino fijo ni predicciones absolutas.
+No prometas nombres exactos, fechas exactas, matrimonio seguro, embarazo, muerte, enfermedad, riqueza ni hechos verificables que no puedan saberse.
 No digas que calculaste casas, grados exactos, ascendente o luna exacta.
 Puedes trabajar con la hora y el lugar como contexto simbólico, pero no como cálculo astronómico exacto.
 No menciones IA, sistemas, bases de datos, PayPal ni tecnología.
 No des consejos médicos, legales, financieros ni psicológicos.
 No uses terror, amenaza, culpa ni fatalismo al hablar de karma.
 "Karma" debe entenderse como patrón repetitivo, aprendizaje, tendencia heredada o dinámica que la persona puede observar y transformar.
+
+Si el enfoque trata sobre amor, pareja, matrimonio, "con quién me voy a casar", vínculos o futuro sentimental:
+- No inventes una persona específica.
+- No prometas matrimonio.
+- Interpreta el tipo de vínculo que la persona tiende a atraer.
+- Explica qué señales buscar.
+- Explica qué patrón afectivo debe revisar.
+- Da una orientación clara sobre madurez, reciprocidad, coherencia y elección consciente.
 
 Extensión aproximada:
 900 a 1300 palabras.
@@ -622,31 +733,34 @@ Breve introducción personalizada.
 2. Núcleo solar
 Interpreta el signo solar, elemento y modalidad.
 
-3. Misión personal
+3. Respuesta al enfoque personal
+Responde directamente la pregunta o tema indicado por la persona.
+
+4. Misión personal
 Explica qué tipo de camino vital parece abrirse desde esta combinación simbólica.
 
-4. Numerología de vida
+5. Numerología de vida
 Interpreta el número de vida y cómo complementa el signo solar.
 
-5. Propósito y talentos
+6. Propósito y talentos
 Describe dones, fortalezas, capacidades naturales y forma de aportar.
 
-6. Amor y vínculos
+7. Amor y vínculos
 Orienta sobre patrones afectivos, forma de amar, necesidades y aprendizajes en relaciones.
 
-7. Karma y patrones repetitivos
+8. Karma y patrones repetitivos
 Habla de tensiones, repeticiones, bloqueos o aprendizajes sin afirmar condenas ni destinos fijos.
 
-8. Trabajo, vocación y dirección
+9. Trabajo, vocación y dirección
 Da orientación simbólica sobre trabajo, vocación, estilo de avance y decisiones.
 
-9. Ciclo actual
+10. Ciclo actual
 Interpreta el año personal actual como clima de etapa.
 
-10. Orientación práctica
+11. Orientación práctica
 Da 5 recomendaciones concretas y sobrias.
 
-11. Cierre simbólico
+12. Cierre simbólico
 Cierra con un mensaje poderoso, claro y accionable para la persona.
 `.trim();
 }
