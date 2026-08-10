@@ -471,10 +471,6 @@
         rgba(0,0,0,.24);
     }
 
-    .knot-card {
-      grid-column: span 1;
-    }
-
     .report-body {
       padding: 28px 76px 82px;
     }
@@ -553,11 +549,14 @@
     .integration-list {
       display: grid;
       gap: 18px;
+      margin-top: 12px;
     }
 
     .integration-card {
       position: relative;
       padding-left: 78px;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     .integration-card .integration-number {
@@ -577,6 +576,8 @@
 
     .integration-card p {
       margin: 0;
+      font-size: .98rem;
+      line-height: 1.75;
     }
 
     .paid-box {
@@ -809,8 +810,8 @@
         padding: 10mm 4mm 4mm !important;
         background: #fff !important;
         border-top: none !important;
-        page-break-after: always;
-        break-after: page;
+        page-break-after: auto;
+        break-after: auto;
       }
 
       .report-body {
@@ -838,6 +839,11 @@
       .integration-card {
         page-break-inside: avoid;
         break-inside: avoid;
+      }
+
+      .integration-card p {
+        font-size: .95rem !important;
+        line-height: 1.68 !important;
       }
     }
   </style>
@@ -870,7 +876,7 @@
 
     <p class="natal-intro">
       Ingresa tus datos de nacimiento con el mayor cuidado posible. La lectura básica abre una
-      primera visión simbólica. El Mapa Astral Profundo está diseñado como una lectura premium:
+      primera visión de tu mapa. El Mapa Astral Profundo está diseñado como una lectura premium:
       una interpretación amplia de identidad, misión, vínculos, vocación, patrones internos y ciclo actual.
     </p>
 
@@ -980,7 +986,7 @@
     <div id="natal-result" class="natal-result"></div>
 
     <p class="natal-disclaimer">
-      Las lecturas de Calumira son herramientas simbólicas de reflexión y autoconocimiento.
+      Las lecturas de Calumira son herramientas de reflexión y autoconocimiento.
       No sustituyen asesoría médica, psicológica, legal, financiera ni decisiones profesionales.
       La precisión de ascendente, casas y factores dependientes de hora/lugar requiere datos de nacimiento completos y correctos.
     </p>
@@ -1274,8 +1280,7 @@
 
   function renderNatalReading(data, options) {
     const natal = data.natal || {};
-    const visual = data.visual || {};
-    const texto = data?.interpretacion?.texto || "No se recibió interpretación.";
+    const texto = normalizeReportCopy(data?.interpretacion?.texto || "No se recibió interpretación.");
     const isPaid = Boolean(options && options.isPaid);
     const reportTitle = isPaid ? "Mapa Astral Profundo" : "Mapa Natal Básico";
     const signSymbol = natal.simbolo || "☉";
@@ -1291,7 +1296,7 @@
           <h2 class="cover-title">${escapeHtml(reportTitle)}</h2>
 
           <p class="cover-subtitle">
-            Lectura simbólica de identidad, vínculos, sombra, fortalezas, vocación,
+            Lectura profunda de identidad, vínculos, sombra, fortalezas, vocación,
             propósito y ciclo actual a partir de tus datos de nacimiento.
           </p>
 
@@ -1305,11 +1310,7 @@
           </div>
         </section>
 
-        ${
-          isPaid
-            ? renderVisualSpread(data)
-            : ""
-        }
+        ${isPaid ? renderVisualSpread(data) : ""}
 
         <section class="report-body">
           ${formatInterpretation(texto)}
@@ -1335,7 +1336,7 @@
 
                 <p>
                   El mapa básico muestra la puerta de entrada. El Mapa Astral Profundo amplía
-                  la lectura hacia misión, propósito, amor, karma simbólico, vocación, sombra,
+                  la lectura hacia misión, propósito, amor, patrones repetitivos, vocación, sombra,
                   fortalezas internas, arquetipos y ciclo actual.
                 </p>
 
@@ -1374,7 +1375,7 @@
       .map(([label, value]) => `
         <div class="data-card">
           <small>${escapeHtml(label)}</small>
-          <strong>${escapeHtml(value)}</strong>
+          <strong>${escapeHtml(normalizeReportCopy(value))}</strong>
         </div>
       `)
       .join("");
@@ -1397,7 +1398,7 @@
         <div class="spread-header">
           <div>
             <div class="report-kicker">Mapa visual</div>
-            <h2>Arquitectura simbólica</h2>
+            <h2>Arquitectura del mapa</h2>
           </div>
 
           <div class="report-seal">${escapeHtml(natal.simbolo || "☉")}</div>
@@ -1407,8 +1408,8 @@
           ${cards.map((card) => `
             <div class="visual-card">
               <span class="glyph">${escapeHtml(card.glyph || "✦")}</span>
-              <small>${escapeHtml(card.label || "")}</small>
-              <strong>${escapeHtml(card.value || "")}</strong>
+              <small>${escapeHtml(normalizeReportCopy(card.label || ""))}</small>
+              <strong>${escapeHtml(normalizeReportCopy(card.value || ""))}</strong>
             </div>
           `).join("")}
         </div>
@@ -1439,7 +1440,7 @@
 
     const items = [
       ["Persona / máscara", psychology.persona],
-      ["Sombra simbólica", psychology.shadow],
+      ["Sombra", psychology.shadow],
       ["Fortaleza interna", psychology.strength],
       ["Integración", psychology.integration]
     ].filter(([, value]) => Boolean(value));
@@ -1450,14 +1451,14 @@
 
     return `
       <div class="module-title">
-        <h3>Mapa psicológico simbólico</h3>
+        <h3>Mapa interior</h3>
       </div>
 
       <div class="psyche-grid">
         ${items.map(([label, value]) => `
           <div class="psyche-card">
             <small>${escapeHtml(label)}</small>
-            <p>${escapeHtml(value)}</p>
+            <p>${escapeHtml(normalizeReportCopy(value))}</p>
           </div>
         `).join("")}
       </div>
@@ -1477,9 +1478,9 @@
       <div class="axis-grid">
         ${axes.map((axis) => `
           <div class="axis-card">
-            <small>${escapeHtml(axis.short || "Eje")}</small>
-            <h4>${escapeHtml(axis.title || "")}</h4>
-            <p>${escapeHtml(axis.summary || "")}</p>
+            <small>${escapeHtml(normalizeReportCopy(axis.short || "Eje"))}</small>
+            <h4>${escapeHtml(normalizeReportCopy(axis.title || ""))}</h4>
+            <p>${escapeHtml(normalizeReportCopy(axis.summary || ""))}</p>
           </div>
         `).join("")}
       </div>
@@ -1493,15 +1494,15 @@
 
     return `
       <div class="module-title">
-        <h3>Complejos simbólicos</h3>
+        <h3>Patrones centrales</h3>
       </div>
 
       <div class="knot-grid">
         ${knots.map((knot) => `
           <div class="knot-card">
-            <small>${escapeHtml((knot.aspects || []).join(" · ") || "Aspectos integrados")}</small>
-            <h4>${escapeHtml(knot.title || "")}</h4>
-            <p>${escapeHtml(knot.focus || "")}</p>
+            <small>${escapeHtml(normalizeReportCopy((knot.aspects || []).join(" · ") || "Aspectos integrados"))}</small>
+            <h4>${escapeHtml(normalizeReportCopy(knot.title || ""))}</h4>
+            <p>${escapeHtml(normalizeReportCopy(knot.focus || ""))}</p>
           </div>
         `).join("")}
       </div>
@@ -1522,8 +1523,8 @@
         ${houses.map((house) => `
           <div class="house-card">
             <small>Casa ${escapeHtml(house.house || "")}</small>
-            <h4>${escapeHtml(house.sign || "")} ${escapeHtml(house.symbol || "")}</h4>
-            <p>${escapeHtml(house.meaning || "")}</p>
+            <h4>${escapeHtml(normalizeReportCopy(house.sign || ""))} ${escapeHtml(house.symbol || "")}</h4>
+            <p>${escapeHtml(normalizeReportCopy(house.meaning || ""))}</p>
           </div>
         `).join("")}
       </div>
@@ -1562,7 +1563,7 @@
   }
 
   function parseInterpretationSections(text) {
-    const normalized = String(text || "")
+    const normalized = normalizeReportCopy(String(text || ""))
       .replace(/\r\n/g, "\n")
       .trim();
 
@@ -1607,8 +1608,8 @@
 
     return sections
       .map((section) => ({
-        title: section.title.trim(),
-        body: section.body.trim()
+        title: normalizeReportCopy(section.title.trim()),
+        body: normalizeReportCopy(section.body.trim())
       }))
       .filter((section) => section.title || section.body);
   }
@@ -1620,6 +1621,7 @@
 
     const boldMatch = line.match(/^\*\*(.+?)\*\*$/);
     const rawTitle = boldMatch ? boldMatch[1].trim() : line.trim();
+    const normalizedTitle = normalizeReportCopy(rawTitle);
 
     const allowedUnnumbered = [
       "Síntesis inicial del mapa",
@@ -1627,33 +1629,56 @@
       "Lectura inicial"
     ];
 
-    if (/^\d{1,2}\.\s+/.test(rawTitle)) {
-      return rawTitle;
+    if (allowedUnnumbered.includes(normalizedTitle)) {
+      return normalizedTitle;
     }
 
-    if (allowedUnnumbered.includes(rawTitle)) {
-      return rawTitle;
+    if (!/^\d{1,2}\.\s+/.test(normalizedTitle)) {
+      return "";
     }
 
-    return "";
+    const titleWithoutNumber = normalizedTitle.replace(/^\d{1,2}\.\s+/, "").trim();
+    const lower = titleWithoutNumber.toLowerCase();
+
+    const looksLikeActionItem =
+      normalizedTitle.includes("**") ||
+      lower.includes("sombra:") ||
+      lower.includes("integración:") ||
+      lower.includes("integracion:") ||
+      lower.includes("práctica:") ||
+      lower.includes("practica:") ||
+      lower.includes("señal de avance:") ||
+      normalizedTitle.length > 120;
+
+    if (looksLikeActionItem) {
+      return "";
+    }
+
+    return normalizedTitle;
   }
 
   function cleanSectionTitle(title) {
-    return String(title || "").replace(/^\d{1,2}\.\s+/, "").trim();
+    return normalizeReportCopy(String(title || ""))
+      .replace(/^\d{1,2}\.\s+/, "")
+      .replace(/\*\*/g, "")
+      .trim();
   }
 
   function getSectionClass(title) {
-    const lower = String(title || "").toLowerCase();
+    const lower = normalizeReportCopy(String(title || "")).toLowerCase();
 
     if (
       lower.includes("sombra") ||
       lower.includes("persona") ||
       lower.includes("máscara") ||
-      lower.includes("fortalezas") ||
-      lower.includes("complejos") ||
+      lower.includes("mascara") ||
+      lower.includes("fortaleza") ||
+      lower.includes("patrones") ||
       lower.includes("integración") ||
+      lower.includes("integracion") ||
       lower.includes("amor") ||
-      lower.includes("propósito")
+      lower.includes("propósito") ||
+      lower.includes("proposito")
     ) {
       return "special-section";
     }
@@ -1662,34 +1687,39 @@
   }
 
   function formatBody(body, title) {
-    const clean = String(body || "").trim();
+    const clean = normalizeReportCopy(String(body || "")).trim();
 
     if (!clean) {
       return "";
+    }
+
+    const isIntegration = normalizeReportCopy(String(title || ""))
+      .toLowerCase()
+      .includes("integración");
+
+    if (isIntegration) {
+      const firstNumberedIndex = clean.search(/\d+\.\s+/);
+
+      if (firstNumberedIndex >= 0) {
+        const intro = firstNumberedIndex > 0 ? clean.slice(0, firstNumberedIndex).trim() : "";
+        const numberedText = clean.slice(firstNumberedIndex).trim();
+        const integrationBlocks = splitNumberedBlocks(numberedText);
+
+        if (integrationBlocks.length) {
+          return `
+            ${intro ? `<p>${formatInline(intro).replace(/\n/g, "<br>")}</p>` : ""}
+            <div class="integration-list">
+              ${integrationBlocks.map((block) => formatIntegrationCard(block)).join("")}
+            </div>
+          `;
+        }
+      }
     }
 
     const blocks = clean
       .split(/\n{2,}/)
       .map((block) => block.trim())
       .filter(Boolean);
-
-    const isIntegration = String(title || "").toLowerCase().includes("integración");
-
-    if (isIntegration) {
-      const integrationBlocks = blocks.filter((block) => /^\d+\.\s+/.test(block));
-
-      if (integrationBlocks.length) {
-        return `
-          <div class="integration-list">
-            ${integrationBlocks.map((block) => formatIntegrationCard(block)).join("")}
-          </div>
-          ${blocks
-            .filter((block) => !/^\d+\.\s+/.test(block))
-            .map((block) => `<p>${formatInline(block).replace(/\n/g, "<br>")}</p>`)
-            .join("")}
-        `;
-      }
-    }
 
     return blocks.map((block) => {
       if (/^[-•]\s+/m.test(block)) {
@@ -1714,6 +1744,14 @@
     }).join("");
   }
 
+  function splitNumberedBlocks(text) {
+    return String(text || "")
+      .replace(/\r\n/g, "\n")
+      .split(/\n(?=\d+\.\s+)/)
+      .map((block) => block.trim())
+      .filter((block) => /^\d+\.\s+/.test(block));
+  }
+
   function formatIntegrationCard(block) {
     const match = String(block).match(/^(\d+)\.\s+([\s\S]*)$/);
     const number = match ? match[1] : "•";
@@ -1728,8 +1766,36 @@
   }
 
   function formatInline(value) {
-    return escapeHtml(value)
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    return escapeHtml(normalizeReportCopy(value))
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*/g, "");
+  }
+
+  function normalizeReportCopy(value) {
+    return String(value || "")
+      .replace(/Lectura simbólica/gi, "Lectura profunda")
+      .replace(/lectura simbólica/gi, "lectura profunda")
+      .replace(/herramientas simbólicas/gi, "herramientas de reflexión")
+      .replace(/Arquitectura simbólica/gi, "Arquitectura del mapa")
+      .replace(/arquitectura simbólica/gi, "arquitectura del mapa")
+      .replace(/Mapa psicológico simbólico/gi, "Mapa interior")
+      .replace(/mapa psicológico simbólico/gi, "mapa interior")
+      .replace(/Sombra simbólica/gi, "Sombra")
+      .replace(/sombra simbólica/gi, "sombra")
+      .replace(/defensa simbólica/gi, "defensa interna")
+      .replace(/Defensa simbólica/gi, "Defensa interna")
+      .replace(/Complejos simbólicos/gi, "Patrones centrales")
+      .replace(/complejos simbólicos/gi, "patrones centrales")
+      .replace(/Complejo simbólico/gi, "Patrón central")
+      .replace(/complejo simbólico/gi, "patrón central")
+      .replace(/Karma simbólico/gi, "Patrones repetitivos")
+      .replace(/karma simbólico/gi, "patrones repetitivos")
+      .replace(/psicología simbólica/gi, "mapa interior")
+      .replace(/Psicología simbólica/gi, "Mapa interior")
+      .replace(/Esta lectura integra astrología natal y mapa interior/gi, "Esta lectura integra astrología natal, mapa interior y arquetipos")
+      .replace(/como lectura simbólica/gi, "como lectura profunda")
+      .replace(/lectura simbólica de autoconocimiento/gi, "lectura profunda de autoconocimiento")
+      .trim();
   }
 
   function downloadNatalPdf() {
