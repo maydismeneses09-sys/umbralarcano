@@ -888,11 +888,19 @@
       ["Fecha", formatDate(natal.fecha_nacimiento)],
       ["Hora", natal.hora_nacimiento || "No indicada"],
       ["Lugar", natal.lugar_nacimiento || "No indicado"],
+
       ["Signo solar", natal.signo_solar || "No registrado"],
-      ["Elemento", natal.elemento || "No registrado"],
-      ["Regente", natal.regente || ""],
+      ["Luna", natal.luna || ""],
+      ["Ascendente", natal.ascendente || ""],
+
+      ["Elemento solar", natal.elemento || "No registrado"],
+      ["Elemento dominante", natal.elemento_dominante || ""],
+      ["Modalidad dominante", natal.modalidad_dominante || ""],
+
+      ["Regente solar", natal.regente || ""],
       ["Polaridad", natal.polaridad || ""],
-      ["Casa natural", natal.casa_natural || ""],
+      ["Casa natural solar", natal.casa_natural || ""],
+
       ["Número de vida", natal.numero_vida ? String(natal.numero_vida) : ""],
       ["Año personal", natal.numero_anio_personal ? String(natal.numero_anio_personal) : ""]
     ];
