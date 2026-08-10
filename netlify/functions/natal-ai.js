@@ -36,6 +36,70 @@ const ZODIAC_ORDER = [
   "Piscis",
 ];
 
+const BLOCKS = [
+  {
+    id: "bloque_1_identidad",
+    title: "Bloque 1 · Identidad central",
+    maxTokens: 3100,
+    sections: [
+      "1. Apertura del mapa",
+      "2. Resumen ejecutivo del mapa",
+      "3. La tríada central: Sol, Luna y Ascendente",
+      "4. Sol: identidad, propósito consciente y dirección vital",
+      "5. Luna: mundo emocional, necesidad interna y refugio",
+      "6. Ascendente: presencia, cuerpo simbólico y camino de desarrollo",
+    ],
+    instruction: `Este bloque debe abrir el mapa con fuerza y especificidad. Integra Sol, Luna, Ascendente, elemento dominante y modalidad dominante. No hagas una explicación aislada de cada símbolo: traduce cómo conviven entre sí. Evita frases planas como "gran capacidad", "conexión profunda", "persona especial" o "tienes que brillar".`,
+  },
+  {
+    id: "bloque_2_planetas_casas_aspectos",
+    title: "Bloque 2 · Planetas, casas y aspectos",
+    maxTokens: 3400,
+    sections: [
+      "7. Mercurio: mente, palabra, estrategia y toma de decisiones",
+      "8. Venus: amor, valor propio, placer y elección afectiva",
+      "9. Marte: deseo, acción, conflicto y fuerza vital",
+      "10. Júpiter y Saturno: expansión, límites y madurez",
+      "11. Urano, Neptuno y Plutón: capas profundas y generacionales",
+      "12. Casas principales: I, IV, VII y X",
+      "13. Aspectos principales del mapa",
+      "14. Elementos y modalidades dominantes",
+    ],
+    instruction: `Este bloque debe ser el más astrológico. Usa casas derivadas, casas principales y aspectos por orbe. En aspectos, explica cómo se sienten, qué don o tensión activan y cómo se trabajan. No escribas listas secas. No repitas "esto sugiere" en cada párrafo.`,
+  },
+  {
+    id: "bloque_3_integracion",
+    title: "Bloque 3 · Integración vital",
+    maxTokens: 3400,
+    sections: [
+      "15. Misión personal y propósito",
+      "16. Amor y vínculos",
+      "17. Vocación, dinero y dirección profesional",
+      "18. Karma simbólico y patrones repetitivos",
+      "19. Ciclo actual",
+      "20. Mapa de acción personal",
+      "21. Cierre del mapa",
+    ],
+    instruction: `Este bloque debe responder el enfoque de la persona y cerrar el producto como lectura premium. En "Mapa de acción personal", da 7 recomendaciones concretas con título, explicación y práctica. No menciones salud, terapia, diagnóstico, riqueza, promesas ni futuro brillante. El cierre debe ser sobrio, memorable y sin "En conclusión".`,
+  },
+];
+
+const FORBIDDEN_REPLACEMENTS = [
+  [/en conclusión,?/gi, ""],
+  [/aquí te presento/gi, ""],
+  [/parece que/gi, ""],
+  [/podemos ver/gi, ""],
+  [/sigue tu corazón/gi, "elige con claridad"],
+  [/sigue tu pasión/gi, "ordena tu deseo"],
+  [/tu futuro es brillante/gi, "tu dirección se fortalece cuando actúas con conciencia"],
+  [/no tengas miedo/gi, "actúa con presencia"],
+  [/lo divino/gi, "lo simbólico"],
+  [/que la luz de[^.]+\./gi, ""],
+  [/cuida tu salud[^.]*\./gi, "cuida tu energía cotidiana con límites, descanso y orden interno."],
+  [/gran capacidad/gi, "capacidad"],
+  [/conexión profunda/gi, "vínculo real"],
+];
+
 const supabase = createSupabaseClient();
 
 exports.handler = async function handler(event) {
@@ -114,6 +178,12 @@ function assertEnvironment() {
       "SUPABASE_CLIENT_NOT_READY",
       "Cliente Supabase no inicializado."
     );
+  }
+}
+
+function assertGroqEnvironment() {
+  if (!CONFIG.groqApiKey) {
+    throw appError(500, "MISSING_GROQ_API_KEY", "Falta GROQ_API_KEY.");
   }
 }
 
@@ -293,9 +363,11 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   const pago = await validateNatalPayment(payload.paypal_order_id);
   const astralChart = await calculateAstralChart(payload);
-
-  const prompt = buildDeepNatalPrompt(payload, profile, astralChart);
-  const aiResult = await callGroq(prompt);
+  const aiResult = await generateDeepReadingByBlocks({
+    payload,
+    profile,
+    astralChart,
+  });
 
   const consulta = await saveNatalConsulta({
     payload,
@@ -310,7 +382,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
     consultaId: consulta.id,
     proveedorIa: "groq",
     modelo: aiResult.modelo,
-    prompt,
+    prompt: aiResult.prompt,
     respuesta: aiResult.texto,
     tokens: aiResult.tokens,
     duracionMs: Date.now() - startedAt,
@@ -322,7 +394,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       pregunta: payload.pregunta || null,
       formato: "pantalla_pdf",
       motor_astrologico: "natal-chart-v1",
-      prompt_version: "calumira_mapa_astral_profundo_v4_premium",
+      prompt_version: "calumira_mapa_astral_profundo_v5_bloques",
       signo_solar: astralChart?.planets?.sun?.sign || profile.signo.name,
       signo_lunar: astralChart?.planets?.moon?.sign || null,
       ascendente: astralChart?.ascendant?.sign?.name || null,
@@ -330,6 +402,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       dominante_modalidad: astralChart?.dominant?.dominant_modality || null,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
+      generacion: "bloques_3_partes",
       astral_chart: astralChart,
     },
   });
@@ -342,7 +415,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_deep_generated_v4_premium_astrological",
+    etapa: "natal_deep_generated_v5_blocks_astrological",
     consulta_id: consulta.id,
     tipo_lectura: "profundo",
     producto_id: PRODUCTO_NATAL,
@@ -363,12 +436,6 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       duracion_ms: interpretacion.duracion_ms,
     },
   });
-}
-
-function assertGroqEnvironment() {
-  if (!CONFIG.groqApiKey) {
-    throw appError(500, "MISSING_GROQ_API_KEY", "Falta GROQ_API_KEY.");
-  }
 }
 
 async function calculateAstralChart(payload) {
@@ -454,6 +521,7 @@ async function saveNatalConsulta({
   paypalOrderId,
 }) {
   const sun = astralChart?.planets?.sun;
+
   const insertPayload = {
     nombre: payload.nombre || null,
     fecha_nacimiento: payload.fecha_nacimiento,
@@ -476,7 +544,7 @@ async function saveNatalConsulta({
     datos: {
       perfil: profile,
       astral_chart: astralChart || null,
-      version: astralChart ? "calumira_mapa_astral_v2" : "calumira_natal_basico_v5",
+      version: astralChart ? "calumira_mapa_astral_v5_bloques" : "calumira_natal_basico_v5",
     },
   };
 
@@ -572,7 +640,40 @@ async function markPaymentAsUsed({
   }
 }
 
-async function callGroq(prompt) {
+async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
+  const sharedContext = buildSharedAstrologyContext({
+    payload,
+    profile,
+    astralChart,
+  });
+
+  const prompts = BLOCKS.map((block) => buildBlockPrompt({
+    block,
+    sharedContext,
+  }));
+
+  const results = await Promise.all(
+    prompts.map((prompt, index) => callGroq(prompt, {
+      maxTokens: BLOCKS[index].maxTokens,
+      temperature: 0.5,
+    }))
+  );
+
+  const rawText = results
+    .map((result) => result.texto)
+    .join("\n\n");
+
+  const texto = sanitizePremiumText(rawText);
+
+  return {
+    texto,
+    modelo: uniqueValues(results.map((result) => result.modelo)).join(" + ") || CONFIG.groqModel,
+    tokens: results.reduce((sum, result) => sum + (Number(result.tokens) || 0), 0) || null,
+    prompt: prompts.join("\n\n--- BLOQUE SIGUIENTE ---\n\n"),
+  };
+}
+
+async function callGroq(prompt, options = {}) {
   const groqResponse = await fetch(
     "https://api.groq.com/openai/v1/chat/completions",
     {
@@ -583,13 +684,13 @@ async function callGroq(prompt) {
       },
       body: JSON.stringify({
         model: CONFIG.groqModel,
-        temperature: 0.57,
-        max_tokens: 7600,
+        temperature: options.temperature ?? 0.5,
+        max_tokens: options.maxTokens || 3200,
         messages: [
           {
             role: "system",
             content:
-              "Eres el motor astrológico profesional de Calumira. Interpretas cartas natales a partir de datos astrológicos ya calculados: Sol, Luna, Ascendente, planetas, casas por signo completo, aspectos mayores, elementos dominantes y modalidades dominantes. Escribes en español con tono profundo, elegante, sobrio, directo y útil. Tu trabajo no es hacer un horóscopo genérico: es traducir una carta natal concreta en un mapa de vida claro. Evitas frases de relleno como 'parece que', 'podemos ver', 'querida', 'sigue tu corazón', 'conecta con los demás', 'en conclusión', 'aquí te presento', 'lo divino te guía' y 'no tengas miedo'. No inventas datos que no estén en la carta. No afirmas destino absoluto. No prometes matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables. No das asesoría médica, legal, financiera ni psicológica. No mencionas sistemas internos, IA, Groq, Supabase, bases de datos ni PayPal.",
+              "Eres el motor astrológico profesional de Calumira. Interpretas cartas natales a partir de datos astrológicos calculados: Sol, Luna, Ascendente, planetas, casas por signo completo, aspectos mayores, elementos dominantes y modalidades dominantes. Escribes en español con tono profundo, elegante, sobrio, directo y útil. No haces horóscopos genéricos. No usas frases de relleno. No inventas datos. No afirmas destino absoluto. No prometes matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables. No das asesoría médica, legal, financiera ni psicológica. No mencionas IA, sistemas internos, Groq, Supabase, bases de datos ni PayPal.",
           },
           {
             role: "user",
@@ -629,6 +730,103 @@ async function callGroq(prompt) {
     modelo: data.model || CONFIG.groqModel,
     tokens: data?.usage?.total_tokens || null,
   };
+}
+
+function buildSharedAstrologyContext({ payload, profile, astralChart }) {
+  const numerologia = profile.numerologia;
+  const planets = astralChart.planets || {};
+  const ascendant = astralChart.ascendant || {};
+  const houses = Array.isArray(astralChart.houses) ? astralChart.houses : [];
+  const aspects = Array.isArray(astralChart.aspects) ? astralChart.aspects : [];
+  const dominant = astralChart.dominant || {};
+
+  return `
+DATOS DE NACIMIENTO
+- Nombre: ${profile.nombre}
+- Fecha: ${payload.fecha_nacimiento}
+- Hora: ${payload.hora_nacimiento}
+- Precisión de hora: ${payload.hora_precision || "exacta"}
+- Lugar: ${payload.lugar_nacimiento}
+- Enfoque de la persona: ${payload.pregunta || "No indicado"}
+
+CARTA ASTRAL CALCULADA
+- Sistema: ${astralChart?.system?.calculation || "Astronomy Engine + zodíaco tropical"}
+- Sistema de casas: casas por signo completo a partir del Ascendente calculado.
+- Ascendente: ${ascendant.formatted || "No calculado"} (${ascendant.sign?.element || ""}, ${ascendant.sign?.modality || ""})
+- Elemento dominante: ${dominant?.dominant_element?.name || "No identificado"} (${dominant?.dominant_element?.count || 0})
+- Modalidad dominante: ${dominant?.dominant_modality?.name || "No identificada"} (${dominant?.dominant_modality?.count || 0})
+
+PLANETAS Y CASAS DERIVADAS
+${formatPlanetLines(planets, ascendant)}
+
+CASAS POR SIGNO COMPLETO
+${formatHouseLines(houses)}
+
+ASPECTOS PRINCIPALES ORDENADOS POR ORBE
+${formatAspectLines(aspects)}
+
+NUMEROLOGÍA COMPLEMENTARIA
+- Número de vida: ${numerologia.numeroVida}. ${getLifePathMeaning(numerologia.numeroVida)}
+- Año personal actual: ${numerologia.anioPersonal}. ${getPersonalYearMeaning(numerologia.anioPersonal)}
+`.trim();
+}
+
+function buildBlockPrompt({ block, sharedContext }) {
+  return `
+Genera únicamente este bloque del MAPA ASTRAL PROFUNDO CALUMIRA:
+${block.title}
+
+Este es un producto de pago. La persona no compró un horóscopo: compró un mapa de vida astrológico.
+Debes escribir solo las secciones indicadas para este bloque, con los números y títulos exactos.
+No incluyas introducción adicional fuera de las secciones.
+
+${sharedContext}
+
+SECCIONES QUE DEBES GENERAR
+${block.sections.map((section) => `- **${section}**`).join("\n")}
+
+INSTRUCCIÓN ESPECÍFICA DEL BLOQUE
+${block.instruction}
+
+REGLAS DE CALIDAD
+- Escribe en segunda persona: tú, tu, te.
+- Usa tono íntimo, claro, sobrio y elegante.
+- No uses frases de autoayuda básica.
+- No uses “aquí te presento”, “en conclusión”, “sigue tu pasión”, “sigue tu corazón”, “conecta con los demás”, “lo divino”, “no tengas miedo”, “eres una persona muy especial”, “tu futuro es brillante”.
+- No uses “gran capacidad” más de una vez. Mejor explica cómo opera esa capacidad en la vida concreta.
+- No uses el patrón “X indica que...” en cada párrafo. Varía la redacción.
+- No escribas como Wikipedia ni como manual académico.
+- No inventes planetas, casas, aspectos ni posiciones que no estén en los datos.
+- No afirmes destino fijo ni predicciones absolutas.
+- No prometas matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables.
+- No des asesoría médica, psicológica, legal ni financiera.
+- No menciones IA, modelos, sistemas internos, bases de datos, Groq, Supabase ni PayPal.
+- Karma significa patrón repetitivo, memoria emocional, aprendizaje o dinámica transformable. Nunca fatalismo.
+- Cada sección debe aportar una capa nueva.
+- Usa párrafos amplios, no frases sueltas.
+- No cierres el bloque con despedida.
+
+FORMATO
+Usa títulos en negrita exactamente así: **1. Apertura del mapa**
+Escribe entre 1200 y 1800 palabras para este bloque.
+`.trim();
+}
+
+function sanitizePremiumText(text) {
+  let output = String(text || "").trim();
+
+  for (const [pattern, replacement] of FORBIDDEN_REPLACEMENTS) {
+    output = output.replace(pattern, replacement);
+  }
+
+  output = output
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ +\n/g, "\n")
+    .replace(/\n +/g, "\n")
+    .trim();
+
+  return output;
 }
 
 function buildNatalProfile(payload) {
@@ -795,211 +993,6 @@ La clave no es elegir desde presión externa. La clave es preguntarte qué camin
 Tu mapa básico no entrega una sentencia cerrada, pero sí muestra una dirección. Desde ${signo.name}, esta situación debe mirarse desde el centro, no desde ansiedad ni impulso.
 
 Tu número de vida ${numeroVida} habla del aprendizaje que se repite detrás de tus decisiones. El año personal ${anioPersonal} muestra el clima de este momento. La pregunta de fondo es esta: ¿esto te acerca a tu centro o te aleja de ti?`;
-}
-
-function buildDeepNatalPrompt(payload, profile, astralChart) {
-  const numerologia = profile.numerologia;
-  const planets = astralChart.planets || {};
-  const ascendant = astralChart.ascendant || {};
-  const houses = Array.isArray(astralChart.houses) ? astralChart.houses : [];
-  const aspects = Array.isArray(astralChart.aspects) ? astralChart.aspects : [];
-  const dominant = astralChart.dominant || {};
-
-  return `
-Genera el MAPA ASTRAL PROFUNDO CALUMIRA.
-
-Este es un producto de pago. Debe sentirse como una lectura premium, personalizada, sustanciosa y profesional.
-La persona no compró un horóscopo. Compró un mapa de vida astrológico.
-La interpretación debe usar los datos calculados de la carta, no frases genéricas.
-
-DATOS DE NACIMIENTO
-- Nombre: ${profile.nombre}
-- Fecha: ${payload.fecha_nacimiento}
-- Hora: ${payload.hora_nacimiento}
-- Precisión de hora: ${payload.hora_precision || "exacta"}
-- Lugar: ${payload.lugar_nacimiento}
-- Enfoque de la persona: ${payload.pregunta || "No indicado"}
-
-CARTA ASTRAL CALCULADA
-- Sistema: ${astralChart?.system?.calculation || "Astronomy Engine + zodíaco tropical"}
-- Sistema de casas: casas por signo completo a partir del Ascendente calculado.
-- Ascendente: ${ascendant.formatted || "No calculado"} (${ascendant.sign?.element || ""}, ${ascendant.sign?.modality || ""})
-- Elemento dominante: ${dominant?.dominant_element?.name || "No identificado"} (${dominant?.dominant_element?.count || 0})
-- Modalidad dominante: ${dominant?.dominant_modality?.name || "No identificada"} (${dominant?.dominant_modality?.count || 0})
-
-PLANETAS Y CASAS DERIVADAS
-${formatPlanetLines(planets, ascendant)}
-
-CASAS POR SIGNO COMPLETO
-${formatHouseLines(houses)}
-
-ASPECTOS PRINCIPALES
-${formatAspectLines(aspects)}
-
-NUMEROLOGÍA COMPLEMENTARIA
-- Número de vida: ${numerologia.numeroVida}. ${getLifePathMeaning(numerologia.numeroVida)}
-- Año personal actual: ${numerologia.anioPersonal}. ${getPersonalYearMeaning(numerologia.anioPersonal)}
-
-REGLAS DE CALIDAD
-- No repitas la misma idea con otras palabras.
-- No uses frases de autoayuda básica.
-- No uses “aquí te presento”, “en conclusión”, “sigue tu pasión”, “sigue tu corazón”, “conecta con los demás”, “lo divino”, “no tengas miedo”, “eres una persona muy especial”.
-- No uses el patrón “X indica que...” en todas las secciones. Varía la redacción.
-- No escribas como Wikipedia ni como manual académico.
-- No inventes planetas, casas, aspectos ni posiciones que no estén en los datos.
-- No afirmes destino fijo ni predicciones absolutas.
-- No prometas matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables.
-- No des asesoría médica, psicológica, legal ni financiera.
-- No menciones IA, modelos, sistemas internos, bases de datos, Groq, Supabase ni PayPal.
-- Karma significa patrón repetitivo, memoria emocional, aprendizaje o dinámica transformable. Nunca fatalismo.
-- Escribe en segunda persona: tú, tu, te.
-- Usa un tono íntimo, claro y sobrio. Directo, pero elegante.
-- Debe sentirse humano, no automático.
-- Cada sección debe tener contenido específico de esta carta.
-
-PROFUNDIDAD ASTROLÓGICA OBLIGATORIA
-Debes interpretar combinaciones, no solo posiciones aisladas.
-
-Incluye obligatoriamente:
-- Lectura de Sol + Luna.
-- Lectura de Sol + Ascendente.
-- Lectura de Luna + Ascendente.
-- Lectura de Mercurio + Marte.
-- Lectura de Venus + Marte.
-- Lectura de Júpiter + Saturno.
-- Lectura de la casa I, casa IV, casa VII y casa X.
-- Lectura de los 5 aspectos más relevantes por orbe.
-- Lectura del elemento dominante y la modalidad dominante.
-- Integración del número de vida y año personal, sin convertir la carta en numerología.
-- Respuesta directa al enfoque de la persona.
-
-EXTENSIÓN
-Escribe entre 3600 y 5000 palabras.
-Debe sentirse como un PDF de 12 a 16 páginas.
-No cortes el cierre.
-No cierres con una frase genérica.
-Usa títulos claros en negrita con este formato:
-**1. Apertura del mapa**
-
-ESTRUCTURA OBLIGATORIA
-
-**1. Apertura del mapa**
-Abre con una lectura elegante del clima general: Sol, Luna, Ascendente, elemento dominante y modalidad dominante.
-Debe sonar personalizada desde la primera línea.
-No empieces con “al entrar en tu carta” ni “aquí te presento”.
-
-**2. Resumen ejecutivo del mapa**
-Da 7 puntos concretos.
-Cada punto debe contener una observación útil y específica.
-No uses viñetas superficiales.
-No repitas “profundidad”, “pasión” o “conectar” en todos los puntos.
-
-**3. La tríada central: Sol, Luna y Ascendente**
-Interpreta cómo dialogan Sol, Luna y Ascendente.
-Explica la diferencia entre identidad consciente, mundo emocional y forma de entrar al mundo.
-Incluye tensiones internas y dones.
-No trates cada uno como párrafo aislado: intégralos.
-
-**4. Sol: identidad, propósito consciente y dirección vital**
-Interpreta el Sol por signo y casa derivada si aparece.
-Habla de identidad, voluntad, centro, propósito y forma de sostener poder personal.
-Aterriza el significado en decisiones reales de vida.
-
-**5. Luna: mundo emocional, necesidad interna y refugio**
-Interpreta la Luna por signo y casa derivada si aparece.
-Explica cómo se regula emocionalmente, qué necesita para sentirse segura, qué la hiere y qué la fortalece.
-Evita decir solo que “quiere atención” o “quiere ser reconocida”. Profundiza.
-
-**6. Ascendente: presencia, cuerpo simbólico y camino de desarrollo**
-Interpreta el Ascendente calculado.
-Habla de presencia, primera impresión, manera de iniciar ciclos y dirección evolutiva.
-Incluye el reto de vivir el ascendente de forma madura.
-
-**7. Mercurio: mente, palabra, estrategia y toma de decisiones**
-Interpreta Mercurio y relaciónalo con la forma de pensar, comunicar, estudiar, negociar, investigar o decidir.
-Conecta Mercurio con Marte si la carta lo permite.
-
-**8. Venus: amor, valor propio, placer y elección afectiva**
-Interpreta Venus por signo y casa derivada si aparece.
-Habla de amor, deseo afectivo, valor propio, atracción, placer, lealtad y estilo de vínculo.
-No prometas pareja ni matrimonio.
-
-**9. Marte: deseo, acción, conflicto y fuerza vital**
-Interpreta Marte por signo y casa derivada si aparece.
-Explica cómo actúa, cómo defiende su deseo, cómo se irrita y cómo puede convertir impulso en dirección.
-Integra Venus + Marte en una lectura de deseo y relación.
-
-**10. Júpiter y Saturno: expansión, límites y madurez**
-Interpreta Júpiter como expansión y Saturno como estructura.
-Explica dónde crece, dónde se exige, qué le cuesta sostener y qué madurez está construyendo.
-Evita “éxito y crecimiento profesional” como frase plana.
-
-**11. Urano, Neptuno y Plutón: capas profundas y generacionales**
-Interpreta estos planetas de forma sobria.
-No exageres.
-Relaciónalos con cambio, visión, sensibilidad colectiva, transformación y patrones de época.
-
-**12. Casas principales: I, IV, VII y X**
-Interpreta casa 1, casa 4, casa 7 y casa 10 desde la lista calculada.
-Casa I: identidad y presencia.
-Casa IV: raíz, hogar, memoria emocional.
-Casa VII: pareja, acuerdos, espejo vincular.
-Casa X: vocación, reputación y dirección profesional.
-Conecta estas casas con misión, vínculos y vocación.
-
-**13. Aspectos principales del mapa**
-Elige los 5 a 7 aspectos más relevantes por menor orbe.
-Para cada aspecto, explica:
-- cómo se siente internamente,
-- qué tensión o don activa,
-- cómo puede trabajarse de forma consciente.
-No hagas una lista seca.
-
-**14. Elementos y modalidades dominantes**
-Explica el elemento dominante y la modalidad dominante.
-Incluye fortalezas, riesgos y forma de equilibrio.
-No repitas lo mismo que ya dijiste en el Sol.
-
-**15. Misión personal y propósito**
-Integra Sol, Ascendente, casa X, elemento dominante, modalidad dominante, número de vida y enfoque personal.
-Responde directamente a la pregunta o enfoque.
-No digas que el propósito es “encontrar tu razón de ser” sin explicar cómo se expresa.
-
-**16. Amor y vínculos**
-Integra Luna, Venus, Marte, casa VII y aspectos relevantes.
-Describe tipo de vínculo compatible, heridas vinculares posibles, forma de amar y límites necesarios.
-No inventes una persona específica.
-No prometas matrimonio.
-Si el enfoque habla de pareja, responde con claridad simbólica.
-
-**17. Vocación, dinero y dirección profesional**
-Integra casa X, Saturno, Júpiter, Mercurio, Marte y dominante elemental.
-Habla de talentos, estilo de trabajo, autoridad interna, ritmo profesional y forma de construir estabilidad.
-No prometas riqueza ni resultados financieros.
-
-**18. Karma simbólico y patrones repetitivos**
-Integra Luna, Saturno, Plutón, casa IV, casa VIII si corresponde, aspectos tensos y número de vida.
-Habla de patrones, no de castigos.
-Debe sonar profundo, no fatalista.
-
-**19. Ciclo actual**
-Interpreta el año personal actual y cómo conversa con la carta natal.
-Debe ser práctico: qué etapa abre, qué pide ordenar, qué conviene observar.
-
-**20. Mapa de acción personal**
-Da 7 recomendaciones concretas, no genéricas.
-Cada recomendación debe tener:
-- título breve,
-- explicación,
-- práctica concreta.
-No uses consejos tipo “cuida tu salud”, “sigue tu pasión” o “sé tú misma”.
-
-**21. Cierre del mapa**
-Cierra con 6 a 8 frases completas, memorables y sobrias.
-Debe sonar como cierre premium de Calumira.
-No uses “en conclusión”.
-No uses “que la luz de...” ni lenguaje ornamental vacío.
-`.trim();
 }
 
 function formatPlanetLines(planets, ascendant) {
@@ -1338,6 +1331,10 @@ function cleanText(value) {
     .trim()
     .replace(/\s+/g, " ")
     .slice(0, 1200);
+}
+
+function uniqueValues(values) {
+  return [...new Set(values.filter(Boolean))];
 }
 
 function response(statusCode, body) {
