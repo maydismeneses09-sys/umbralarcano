@@ -14,7 +14,6 @@ const CONFIG = {
     process.env.SUPABASE_SERVICE_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_ANON_KEY,
-
   groqApiKey: process.env.GROQ_API_KEY,
   groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
 };
@@ -38,35 +37,35 @@ const ZODIAC_ORDER = [
 
 const BLOCKS = [
   {
-    id: "ejes_sombra_identidad",
-    maxTokens: 2700,
-    retryTokens: 1900,
+    id: "identidad_sombra",
+    maxTokens: 3300,
+    retryTokens: 2300,
     sections: [
-      "1. Los cuatro ejes centrales de tu carta",
+      "1. Lectura de los ejes centrales",
       "2. Núcleo emocional e identidad",
-      "3. Persona, máscara y defensa simbólica",
+      "3. Persona, máscara y defensa interna",
       "4. Sombra principal e integración",
     ],
     instruction:
-      "Interpreta la arquitectura completa del mapa desde astrología y psicología simbólica. No repitas la ficha técnica. Lee eje identidad-presencia, profundidad emocional, raíz-vocación y vínculo-libertad. Integra Persona, máscara social, defensa simbólica, sombra y proceso de integración sin sonar clínico ni terapéutico.",
+      "Profundiza identidad, emoción, presencia, raíz, vocación, vínculo, autonomía, Persona, máscara, sombra e integración. No repitas la ficha visual: interpreta cómo se vive en la vida concreta.",
   },
   {
-    id: "complejos_fortalezas",
-    maxTokens: 3000,
-    retryTokens: 2100,
+    id: "patrones_vinculos",
+    maxTokens: 3600,
+    retryTokens: 2500,
     sections: [
-      "5. Complejos simbólicos del mapa",
+      "5. Patrones centrales del mapa",
       "6. Amor, deseo y patrones vinculares",
       "7. Mente, palabra y estrategia",
       "8. Fortalezas psicológicas del mapa",
     ],
     instruction:
-      "Agrupa aspectos por complejos simbólicos y nudos temáticos. No vuelvas a listar todos los aspectos como inventario. Convierte los aspectos en dinámicas: cómo se sienten, qué patrón activan, qué sombra pueden producir, qué fortaleza contienen y qué decisión concreta piden.",
+      "Convierte aspectos y posiciones en patrones humanos: elección afectiva, deseo, mente, acción, palabra, defensa, fortaleza y decisión concreta. No listes datos.",
   },
   {
     id: "proposito_integracion",
-    maxTokens: 3300,
-    retryTokens: 2300,
+    maxTokens: 3900,
+    retryTokens: 2700,
     sections: [
       "9. Propósito de vida según tu mapa",
       "10. Vocación aplicada y dirección profesional",
@@ -75,51 +74,8 @@ const BLOCKS = [
       "13. Cierre del mapa",
     ],
     instruction:
-      "Responde la pregunta guía de la persona. El propósito debe dividirse en: lo que viene a transformar, lo que viene a expresar, territorios favorables, ambientes que activan la energía y ambientes que la apagan. El mapa de integración debe tener 7 acciones conectadas a posiciones concretas del mapa, cada una con arquetipo, sombra, integración, práctica y señal de avance.",
+      "Responde la pregunta guía con fuerza. Desarrolla propósito, vocación, ambientes favorables, ambientes que drenan, ciclo actual, 7 acciones de integración y un cierre editorial amplio.",
   },
-];
-
-const FORBIDDEN_REPLACEMENTS = [
-  [/en conclusión,?/gi, ""],
-  [/en resumen,?/gi, ""],
-  [/aquí te presento/gi, ""],
-  [/al entrar en tu mapa astral,?/gi, "Tu mapa abre con una tensión clara:"],
-  [/parece que/gi, ""],
-  [/podemos ver/gi, ""],
-  [/esto sugiere que tienes una capacidad para/gi, "esto marca una forma de"],
-  [/sugiere que tienes una capacidad para/gi, "marca una forma de"],
-  [/sugiere que tienes una gran capacidad para/gi, "marca una forma intensa de"],
-  [/sugiere que podrías experimentar/gi, "puede sentirse como"],
-  [/sugiere que/gi, "señala que"],
-  [/indica que tienes una capacidad para/gi, "marca una forma de"],
-  [/tienes una gran capacidad para/gi, "puedes aprender a"],
-  [/sigue tu corazón/gi, "elige con claridad"],
-  [/sigue tu pasión/gi, "ordena tu deseo"],
-  [/tu futuro es brillante/gi, "tu dirección se fortalece cuando actúas con conciencia"],
-  [/futuro más próspero y feliz/gi, "camino más consciente y coherente"],
-  [/próspero y feliz/gi, "consciente y coherente"],
-  [/no tengas miedo/gi, "actúa con presencia"],
-  [/lo divino/gi, "lo simbólico"],
-  [/que la luz de[^.]+\./gi, ""],
-  [/cuida tu salud[^.]*\./gi, "ordena tu energía cotidiana con límites, descanso y presencia."],
-  [/hábitos saludables/gi, "rutinas conscientes"],
-  [/límites saludables/gi, "límites claros"],
-  [/bienestar y productividad/gi, "presencia, orden y dirección"],
-  [/bienestar/gi, "centro interno"],
-  [/gran capacidad/gi, "capacidad"],
-  [/conexión profunda/gi, "vínculo real"],
-  [/conectar con los demás/gi, "vincularte desde presencia"],
-  [/persona muy especial/gi, "persona con una configuración particular"],
-  [/Brújula Calumira del mapa/gi, "Síntesis inicial del mapa"],
-  [/Diferencial Calumira/gi, "Lectura integrada"],
-  [/Clave Calumira:/gi, "Clave de lectura:"],
-  [/Capa de valor Calumira/gi, "Síntesis interna del mapa"],
-  [/CAPA DE VALOR CALUMIRA/gi, "SÍNTESIS INTERNA DEL MAPA"],
-  [/Cierre Calumira/gi, "Cierre del mapa"],
-  [/diagnóstico/gi, "lectura simbólica"],
-  [/trauma/gi, "herida simbólica"],
-  [/patología/gi, "patrón"],
-  [/enfermedad/gi, "tensión"],
 ];
 
 const SIGN_INFO = {
@@ -528,9 +484,9 @@ async function handleBasicReading({ payload, profile, startedAt }) {
   const interpretacion = await saveNatalInterpretation({
     consultaId: consulta.id,
     proveedorIa: "local",
-    modelo: "calumira_natal_basico_v8",
+    modelo: "calumira_natal_basico_v9",
     prompt:
-      "Mapa natal básico generado con reglas simbólicas locales y respuesta al enfoque del consultante.",
+      "Mapa natal básico generado con reglas de lectura natal y respuesta al enfoque del consultante.",
     respuesta: texto,
     tokens: null,
     duracionMs: Date.now() - startedAt,
@@ -545,7 +501,7 @@ async function handleBasicReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_basic_generated_v8",
+    etapa: "natal_basic_generated_v9",
     consulta_id: consulta.id,
     tipo_lectura: "basica",
     natal: publicNatalProfile(profile, null),
@@ -594,7 +550,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       pregunta: payload.pregunta || null,
       formato: "pantalla_pdf",
       motor_astrologico: "natal-chart-v1",
-      prompt_version: "calumira_mapa_astral_profundo_v11_junguiano_simbolico",
+      prompt_version: "calumira_mapa_astral_profundo_v12_mapa_interior_premium",
       signo_solar: astralChart?.planets?.sun?.sign || profile.signo.name,
       signo_lunar: astralChart?.planets?.moon?.sign || null,
       ascendente: astralChart?.ascendant?.sign?.name || null,
@@ -602,7 +558,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       dominante_modalidad: astralChart?.dominant?.dominant_modality || null,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
-      generacion: "ejes_sombra_arquetipos_fortalezas_integracion",
+      generacion: "ejes_sombra_arquetipos_fortalezas_integracion_premium",
       astral_chart: astralChart,
     },
   });
@@ -615,7 +571,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_deep_generated_v11_jungian_symbolic",
+    etapa: "natal_deep_generated_v12_mapa_interior_premium",
     consulta_id: consulta.id,
     tipo_lectura: "profundo",
     producto_id: PRODUCTO_NATAL,
@@ -751,8 +707,8 @@ async function saveNatalConsulta({
           })
         : null,
       version: astralChart
-        ? "calumira_mapa_astral_v11_junguiano_simbolico"
-        : "calumira_natal_basico_v8",
+        ? "calumira_mapa_astral_v12_mapa_interior_premium"
+        : "calumira_natal_basico_v9",
     },
   };
 
@@ -878,7 +834,7 @@ async function generateDeepReadingByBlocks({
 
   const results = [];
 
-  for (let index = 0; index < prompts.length; index += 1) {
+  for (let index = 0; index < BLOCKS.length; index += 1) {
     const block = BLOCKS[index];
     const prompt = prompts[index];
 
@@ -891,14 +847,11 @@ async function generateDeepReadingByBlocks({
     });
 
     results.push(result);
-    await wait(700);
+    await wait(650);
   }
 
   const texto = sanitizePremiumText(
-    [
-      clientOpening,
-      ...results.map((result) => result.texto),
-    ].join("\n\n")
+    [clientOpening, ...results.map((result) => result.texto)].join("\n\n")
   );
 
   return {
@@ -930,17 +883,17 @@ async function generateBlockWithRetry({
 
     return await callGroq(prompt, {
       maxTokens: block.maxTokens,
-      temperature: 0.42,
+      temperature: 0.44,
     });
   } catch (firstError) {
     console.error(`[natal-ai] Falló ${block.id} intento 1`, firstError);
-    await wait(900);
+    await wait(800);
 
     try {
       console.log(`[natal-ai] Generando ${block.id} intento 2`);
 
       return await callGroq(prompt, {
-        maxTokens: block.retryTokens || 1900,
+        maxTokens: block.retryTokens || 2300,
         temperature: 0.34,
       });
     } catch (secondError) {
@@ -972,12 +925,12 @@ async function callGroq(prompt, options = {}) {
       body: JSON.stringify({
         model: CONFIG.groqModel,
         temperature: options.temperature ?? 0.42,
-        max_tokens: options.maxTokens || 2700,
+        max_tokens: options.maxTokens || 3000,
         messages: [
           {
             role: "system",
             content:
-              "Eres un astrólogo profesional especializado en cartas natales simbólicas con enfoque junguiano no clínico. Interpretas datos calculados: Sol, Luna, Ascendente, planetas, casas por signo completo, aspectos mayores, elementos dominantes y modalidades dominantes. Puedes usar lenguaje simbólico como Persona, Sombra, arquetipo, polaridad interna, máscara, integración y fortaleza, pero siempre como lectura simbólica, no como diagnóstico psicológico. Escribes en español con tono profundo, elegante, sobrio, directo y útil. No haces horóscopos genéricos. No usas frases de relleno. No inventas datos. No afirmas destino absoluto. No prometes matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables. No das asesoría médica, legal, financiera ni psicológica. No mencionas IA, sistemas internos, Groq, Supabase, bases de datos, PayPal ni el nombre de la marca dentro de la lectura.",
+              "Eres un astrólogo profesional especializado en cartas natales profundas con enfoque de mapa interior junguiano no clínico. Interpretas datos calculados: Sol, Luna, Ascendente, planetas, casas por signo completo, aspectos mayores, elementos dominantes y modalidades dominantes. Puedes usar lenguaje de Persona, Sombra, arquetipo, polaridad interna, máscara, integración y fortaleza, siempre como autoconocimiento, nunca como diagnóstico psicológico. Escribes en español con tono profundo, elegante, sobrio, directo, editorial y útil. No haces horóscopos genéricos. No usas frases de relleno. No inventas datos. No afirmas destino absoluto. No prometes matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables. No das asesoría médica, legal, financiera ni psicológica. No menciones IA, sistemas internos, Groq, Supabase, bases de datos, PayPal ni el nombre de la marca dentro de la lectura.",
           },
           {
             role: "user",
@@ -1019,6 +972,81 @@ async function callGroq(prompt, options = {}) {
   };
 }
 
+function getFocusProfile(rawFocus) {
+  const focus = normalizeSignName(rawFocus);
+
+  const loveTerms = [
+    "amor",
+    "pareja",
+    "casar",
+    "casarme",
+    "matrimonio",
+    "relacion",
+    "vinculo",
+    "destino amoroso",
+    "me quiere",
+    "me ama",
+    "sexualidad",
+  ];
+
+  const purposeTerms = [
+    "proposito",
+    "mision",
+    "vida",
+    "camino",
+    "destino",
+    "sentido",
+    "vocacion",
+    "para que",
+    "direccion",
+  ];
+
+  const workTerms = [
+    "trabajo",
+    "profesion",
+    "carrera",
+    "negocio",
+    "dinero",
+    "finanzas",
+    "empresa",
+    "empleo",
+  ];
+
+  if (loveTerms.some((term) => focus.includes(term))) {
+    return {
+      type: "amor",
+      label: "amor y vínculos",
+      instruction:
+        "Da más peso a Venus, Marte, Luna, Casa VII, Casa VIII, patrones de elección, deseo, apego, reciprocidad, pareja espejo y pareja de evolución. No prometas matrimonio ni describas una persona exacta como destino fijo; habla de tipo de vínculo, señales de madurez, sombra vincular y elección consciente.",
+    };
+  }
+
+  if (workTerms.some((term) => focus.includes(term))) {
+    return {
+      type: "vocacion",
+      label: "vocación, trabajo y dirección material",
+      instruction:
+        "Da más peso al Sol, Casa X, Saturno, Mercurio, Marte, elemento dominante, rutinas, liderazgo, trabajo útil, territorios profesionales favorables y ambientes que drenan la energía.",
+    };
+  }
+
+  if (purposeTerms.some((term) => focus.includes(term))) {
+    return {
+      type: "proposito",
+      label: "propósito, misión y dirección de vida",
+      instruction:
+        "Da más peso al Sol, Luna, Ascendente, Casa X, Saturno, Plutón, elemento dominante, número de vida y año personal. Desarrolla propósito como dirección, transformación, talentos, servicio, voz propia, decisiones y ambientes favorables. Evita respuestas genéricas.",
+    };
+  }
+
+  return {
+    type: "general",
+    label: "lectura integral",
+    instruction:
+      "Integra identidad, vínculos, propósito, vocación, sombra, fortalezas y ciclo actual sin forzar un tema único.",
+  };
+}
+
 function buildSharedAstrologyContext({
   payload,
   profile,
@@ -1034,6 +1062,7 @@ function buildSharedAstrologyContext({
     ? astralChart.aspects
     : [];
   const d = astralChart.dominant || {};
+  const focusProfile = getFocusProfile(payload.pregunta || payload.enfoque || "");
 
   return `
 DATOS DE NACIMIENTO
@@ -1043,6 +1072,8 @@ DATOS DE NACIMIENTO
 - Precisión de hora: ${payload.hora_precision || "exacta"}
 - Lugar: ${payload.lugar_nacimiento}
 - Enfoque de la persona: ${payload.pregunta || "No indicado"}
+- Tema prioritario detectado: ${focusProfile.label}
+- Instrucción de enfoque: ${focusProfile.instruction}
 
 CARTA ASTRAL CALCULADA
 - Sistema: ${astralChart?.system?.calculation || "Astronomy Engine + zodíaco tropical"}
@@ -1074,11 +1105,11 @@ function buildBlockPrompt({
   return `
 Genera únicamente este bloque del MAPA ASTRAL PROFUNDO: ${block.id}
 
-La persona compró una lectura personal. No expliques el producto. No vendas la marca. No digas por qué el informe es especial. Entrégale directamente interpretación útil, concreta, simbólica y profunda.
+La persona compró una lectura personal. No expliques el producto. No vendas la marca. Entrégale una interpretación profunda, concreta, humana y aplicable.
 
-No repitas la síntesis inicial. No vuelvas a listar posiciones como inventario. No copies literalmente la guía interna. No repitas ejes, nudos o casas si no corresponden a las secciones de este bloque. Profundiza por interpretación, no por repetición.
+No repitas la síntesis inicial. No vuelvas a listar posiciones como inventario. No copies literalmente la guía interna. No repitas ejes, patrones o casas si ya aparecen como resumen visual. El cuerpo del informe debe profundizar: cómo se vive, cómo se defiende, cómo ama, cómo decide, cómo trabaja, qué patrón repite, qué debe integrar y qué acción concreta puede tomar.
 
-Usa astrología + psicología simbólica de inspiración junguiana sin hacerlo clínico. Puedes usar términos como Persona, Sombra, arquetipo, máscara, polaridad interna, complejo simbólico, fortaleza e integración, pero siempre como lenguaje simbólico de autoconocimiento, no como terapia ni diagnóstico.
+Usa astrología + mapa interior de inspiración junguiana sin hacerlo clínico. Puedes usar términos como Persona, Sombra, arquetipo, máscara, polaridad interna, patrón, fortaleza e integración. No uses la palabra “simbólico” como etiqueta del informe.
 
 ${sharedContext}
 
@@ -1093,8 +1124,8 @@ ${block.instruction}
 
 REGLAS DE CALIDAD
 - Escribe en segunda persona: tú, tu, te.
-- Usa tono íntimo, claro, sobrio y elegante.
-- Usa símbolos astrológicos con moderación cuando aporten estructura: ☉ Sol, ☾ Luna, ASC, ♀ Venus, ♂ Marte, ♄ Saturno.
+- Usa tono íntimo, claro, sobrio, editorial y elegante.
+- Usa símbolos astrológicos con moderación cuando aporten estructura: ☉ Sol, ☾ Luna, ASC, ♀ Venus, ♂ Marte, ♄ Saturno, ♇ Plutón.
 - No uses frases de autoayuda básica.
 - No uses “al entrar en tu mapa”, “aquí te presento”, “en resumen”, “en conclusión”, “sigue tu pasión”, “sigue tu corazón”, “conecta con los demás”, “lo divino”, “no tengas miedo”, “eres una persona muy especial”, “tu futuro es brillante”.
 - No uses “gran capacidad”. Explica cómo opera cada fuerza en la vida concreta.
@@ -1107,14 +1138,15 @@ REGLAS DE CALIDAD
 - No menciones IA, modelos, sistemas internos, bases de datos, Groq, Supabase, PayPal ni el nombre de la marca dentro de la interpretación.
 - No uses “tienes trauma”, “padeces”, “diagnóstico”, “patología”, “enfermedad” ni etiquetas clínicas.
 - Sombra significa parte no integrada, patrón defensivo, impulso inconsciente o potencial no reconocido. Nunca fatalismo.
-- Complejo simbólico significa patrón repetitivo de lectura, no diagnóstico clínico.
-- Karma significa patrón repetitivo, memoria emocional, aprendizaje o dinámica transformable. Nunca fatalismo.
+- Patrón significa dinámica repetitiva de lectura, no diagnóstico clínico.
 - Cada sección debe aportar una capa nueva.
-- Usa párrafos amplios, con ejemplos simbólicos y decisiones concretas.
+- Usa párrafos amplios, ejemplos concretos, señales de sombra, señales de integración y decisiones prácticas.
+- Si la pregunta es de propósito, vocación o vida, desarrolla con especial profundidad las secciones 9, 10, 11 y 12.
+- Si la pregunta es de amor o pareja, desarrolla con especial profundidad las secciones 6 y 12.
 
 FORMATO
 Usa títulos en negrita exactamente como aparecen en la lista de secciones.
-Escribe entre 900 y 1400 palabras para este bloque.
+Escribe entre 1200 y 1800 palabras para este bloque.
 `.trim();
 }
 
@@ -1133,13 +1165,12 @@ function buildInternalReadingGuide({
     : [];
   const d = astralChart.dominant || {};
   const n = profile.numerologia;
-
+  const focusProfile = getFocusProfile(payload.pregunta || payload.enfoque || "");
   const axes = buildCoreAxes({
     planets: p,
     ascendant: asc,
     houses,
   });
-
   const knots = buildAspectKnots(aspects);
   const psychology = buildPsychologyMap({
     planets: p,
@@ -1157,18 +1188,19 @@ ARQUITECTURA INTERNA
 - Modalidad dominante: ${d?.dominant_modality?.name || "No identificada"}.
 - Número de vida: ${n.numeroVida}.
 - Año personal: ${n.anioPersonal}.
+- Enfoque prioritario: ${focusProfile.label}. ${focusProfile.instruction}
 
-LECTURA PSICOLÓGICA SIMBÓLICA
+MAPA INTERIOR
 - Persona / máscara: ${psychology.persona}
 - Sombra principal: ${psychology.shadow}
-- Fortaleza psicológica: ${psychology.strength}
+- Fortaleza interna: ${psychology.strength}
 - Integración recomendada: ${psychology.integration}
 - Arquetipos activos: ${psychology.archetypes.map((item) => `${item.label}: ${item.archetype}`).join(" | ")}
 
 EJES CENTRALES
 ${axes.map((axis) => `- ${axis.title}: ${axis.summary}`).join("\n")}
 
-COMPLEJOS SIMBÓLICOS / NUDOS INTERPRETATIVOS
+PATRONES CENTRALES
 ${knots.map((knot) => `- ${knot.title}: ${knot.aspects.join(" + ") || "sin aspectos suficientes"}. ${knot.focus}`).join("\n")}
 
 CASAS CLAVE
@@ -1206,6 +1238,7 @@ function buildClientOpeningLayer({
   const asc = astralChart.ascendant || {};
   const d = astralChart.dominant || {};
   const n = profile.numerologia;
+  const focusProfile = getFocusProfile(payload.pregunta || payload.enfoque || "");
 
   return `
 **Síntesis inicial del mapa**
@@ -1214,13 +1247,9 @@ Tu carta abre con una combinación central: ${formatPlanetBrief(p.sun)}, ${forma
 
 El elemento dominante ${d?.dominant_element?.name || "no identificado"} marca el tono principal de tu energía. La modalidad dominante ${d?.dominant_modality?.name || "no identificada"} muestra tu manera de sostener, resistir, iniciar o transformar procesos.
 
-Tu número de vida ${n.numeroVida} y tu año personal ${n.anioPersonal} funcionan como una capa complementaria del mapa: ayudan a entender el momento actual, pero la base de esta lectura está en la carta astral.
+Tu número de vida ${n.numeroVida} y tu año personal ${n.anioPersonal} funcionan como una capa complementaria: ayudan a leer el momento actual, pero la base de este informe está en la carta astral completa.
 
-Esta lectura integra astrología natal y psicología simbólica: no busca etiquetarte, sino mostrar tus ejes internos, tus fortalezas, tus sombras y el modo en que puedes integrar lo que tu carta señala.
-
-**Pregunta guía de la lectura**
-
-${payload.pregunta || "No indicada"}
+La pregunta guía de esta lectura es: “${payload.pregunta || "No indicada"}”. El enfoque prioritario es ${focusProfile.label}. Por eso, el mapa no se leerá solo como descripción de rasgos, sino como una guía de dirección, integración y decisiones concretas.
 `.trim();
 }
 
@@ -1371,22 +1400,22 @@ function buildAspectKnots(aspects) {
 
   return [
     {
-      title: "Complejo simbólico 1: amor, intensidad y valor propio",
+      title: "Patrón central 1: amor, intensidad y valor propio",
       aspects: love.map((aspect) => aspect.description),
       focus:
-        "Este complejo muestra cómo se combinan deseo, necesidad emocional, lealtad y autoestima. No se interpreta como destino afectivo fijo, sino como patrón de elección, sombra vincular y aprendizaje emocional.",
+        "Este patrón muestra cómo se combinan deseo, necesidad emocional, lealtad y autoestima. No se interpreta como destino afectivo fijo, sino como forma de elegir, apegarte, protegerte y aprender a sostener reciprocidad.",
     },
     {
-      title: "Complejo simbólico 2: identidad, poder y transformación",
+      title: "Patrón central 2: identidad, poder y transformación",
       aspects: identity.map((aspect) => aspect.description),
       focus:
-        "Este complejo muestra dónde tu identidad se fortalece al dejar de reaccionar desde defensa, orgullo o control. Habla de recuperar poder personal sin endurecerte.",
+        "Este patrón muestra dónde tu identidad se fortalece al dejar de reaccionar desde defensa, orgullo o control. Habla de recuperar poder personal sin endurecerte y de transformar intensidad en autoridad interna.",
     },
     {
-      title: "Complejo simbólico 3: acción, palabra y expansión",
+      title: "Patrón central 3: acción, palabra y expansión",
       aspects: action.map((aspect) => aspect.description),
       focus:
-        "Este complejo muestra cómo convertir impulso, palabra e ideas en movimiento concreto. La clave no es hacer más, sino actuar con dirección.",
+        "Este patrón muestra cómo convertir impulso, palabra e ideas en movimiento concreto. La clave no es hacer más, sino actuar con dirección, estrategia y continuidad.",
     },
   ];
 }
@@ -1419,20 +1448,20 @@ function buildPsychologyMap({
       ascArchetype.archetype !== "Arquetipo no calculado"
         ? `Tu Persona se expresa a través de ${ascSign}: ${ascArchetype.archetype}. La imagen externa tiende a protegerse mostrando ${ascArchetype.strength}, aunque la sombra puede aparecer como ${ascArchetype.shadow}.`
         : "La Persona no pudo calcularse con precisión porque falta el Ascendente.",
-    shadow: buildSymbolicShadow({
+    shadow: buildInnerShadow({
       sunSign,
       moonSign,
       ascSign,
       modality,
       element,
     }),
-    strength: buildSymbolicStrength({
+    strength: buildInnerStrength({
       element,
       sunArchetype,
       moonArchetype,
       ascArchetype,
     }),
-    integration: buildSymbolicIntegration({
+    integration: buildInnerIntegration({
       modality,
       numerologia,
       sunArchetype,
@@ -1509,7 +1538,7 @@ function getArchetypeForSign(signName) {
   return ARCHETYPE_BY_SIGN[key];
 }
 
-function buildSymbolicShadow({
+function buildInnerShadow({
   sunSign,
   moonSign,
   ascSign,
@@ -1532,35 +1561,35 @@ function buildSymbolicShadow({
     return "La sombra puede aparecer como absorción emocional, intensidad acumulada o tendencia a leer señales donde también hace falta claridad concreta.";
   }
 
-  return "La sombra principal aparece cuando una parte de tu energía intenta protegerse repitiendo patrones antiguos en lugar de integrarlos con conciencia.";
+  return "La sombra aparece cuando una parte de tu energía intenta protegerse repitiendo patrones antiguos en lugar de integrarlos con conciencia.";
 }
 
-function buildSymbolicStrength({
+function buildInnerStrength({
   element,
   sunArchetype,
   moonArchetype,
   ascArchetype,
 }) {
   if (element === "Agua") {
-    return "Tu fortaleza psicológica está en leer atmósferas, percibir lo no dicho y transformar intensidad emocional en criterio.";
+    return "Tu fortaleza interna está en leer atmósferas, percibir lo no dicho y transformar intensidad emocional en criterio.";
   }
 
   if (element === "Fuego") {
-    return "Tu fortaleza psicológica está en activar movimiento, presencia y coraje cuando algo necesita nacer.";
+    return "Tu fortaleza interna está en activar movimiento, presencia y coraje cuando algo necesita nacer.";
   }
 
   if (element === "Tierra") {
-    return "Tu fortaleza psicológica está en construir estabilidad, dar forma a lo complejo y sostener procesos con paciencia.";
+    return "Tu fortaleza interna está en construir estabilidad, dar forma a lo complejo y sostener procesos con paciencia.";
   }
 
   if (element === "Aire") {
-    return "Tu fortaleza psicológica está en comprender patrones, traducir ideas y abrir perspectiva donde había confusión.";
+    return "Tu fortaleza interna está en comprender patrones, traducir ideas y abrir perspectiva donde había confusión.";
   }
 
   return `Tus fortalezas se organizan entre ${sunArchetype.strength}, ${moonArchetype.strength} y ${ascArchetype.strength}.`;
 }
 
-function buildSymbolicIntegration({
+function buildInnerIntegration({
   modality,
   numerologia,
   sunArchetype,
@@ -1579,14 +1608,6 @@ function buildSymbolicIntegration({
   }
 
   return `La integración ocurre cuando unes ${sunArchetype.integration} con ${ascArchetype.integration}.`;
-}
-
-function includesAny(value, terms) {
-  const normalized = normalizeSignName(value);
-
-  return terms.some((term) => {
-    return normalized.includes(normalizeSignName(term));
-  });
 }
 
 function buildLocalFallbackBlock({
@@ -1615,88 +1636,150 @@ function buildLocalFallbackBlock({
     dominant: astralChart.dominant || {},
     numerologia: profile.numerologia,
   });
+  const focusProfile = getFocusProfile(payload.pregunta || payload.enfoque || "");
+  const h10 = houses.find((house) => house.house === 10);
 
-  if (block.id === "ejes_sombra_identidad") {
+  if (block.id === "identidad_sombra") {
     return `
-**1. Los cuatro ejes centrales de tu carta**
+**1. Lectura de los ejes centrales**
+
+El mapa visual ya muestra la arquitectura general. Aquí la lectura va un paso más adentro: los ejes no son adornos, son tensiones vivas. En tu caso, ${formatPlanetBrief(p.sun)}, ${formatPlanetBrief(p.moon)} y Ascendente en ${asc?.formatted || "posición no disponible"} forman una combinación intensa entre voluntad, emoción y presencia. Hay una parte de ti que necesita profundidad, otra que necesita ser vista y otra que aprende a entrar en la vida con fuerza, dignidad y control de imagen.
 
 **${axes[0]?.title || "Eje identidad-presencia"}**
-${axes[0]?.summary || "Este eje muestra cómo se organiza tu identidad visible y tu manera de ocupar espacio."}
+${axes[0]?.summary || "Este eje muestra cómo se organiza tu identidad visible y tu manera de ocupar espacio."} Cuando este eje está integrado, no necesitas demostrar fuerza todo el tiempo: tu presencia habla por sí misma. Cuando está en sombra, puedes sentir que debes sostener una versión demasiado firme de ti, incluso cuando por dentro necesitas pausa, ternura o contención.
 
 **${axes[1]?.title || "Eje de profundidad emocional"}**
-${axes[1]?.summary || "Este eje muestra cómo se expresa tu mundo interno y qué tipo de verdad emocional buscas."}
+${axes[1]?.summary || "Este eje muestra cómo se expresa tu mundo interno y qué tipo de verdad emocional buscas."} Tu energía no se satisface con explicaciones livianas. Necesitas comprender el fondo de las cosas: lo que se calla, lo que se repite, lo que se desea, lo que se teme. Este don puede darte una lectura fina de personas y situaciones, pero también puede volverse carga si intentas descifrarlo todo antes de permitirte vivir.
 
 **${axes[2]?.title || "Eje raíz-vocación"}**
-${axes[2]?.summary || "Este eje conecta memoria, raíz, dirección profesional y construcción de una vida con sentido."}
+${axes[2]?.summary || "Este eje conecta memoria, raíz, dirección profesional y construcción de una vida con sentido."} La vocación no aparece como una etiqueta única. Aparece como una forma de madurar tu historia: tomar lo que te hizo intensa, perceptiva y resistente, y convertirlo en criterio, método, voz o servicio.
 
 **${axes[3]?.title || "Eje vínculo-libertad"}**
-${axes[3]?.summary || "Este eje muestra cómo se cruzan identidad, relación y necesidad de autonomía."}
+${axes[3]?.summary || "Este eje muestra cómo se cruzan identidad, relación y necesidad de autonomía."} Este eje pide una lección clara: no perderte en el vínculo, pero tampoco esconderte detrás de una autosuficiencia rígida. El equilibrio está en elegir relaciones, trabajos y proyectos donde puedas estar presente sin tener que defender tu valor a cada momento.
 
 **2. Núcleo emocional e identidad**
 
-Tu mapa se organiza alrededor de ${formatPlanetBrief(p.sun)}, ${formatPlanetBrief(p.moon)} y un Ascendente en ${asc?.formatted || "posición no disponible"}. Esta combinación habla de una identidad que no se conforma con respuestas superficiales: necesita vivir con intensidad, sentirse reconocida y sostener una presencia que no se esconda.
+Tu identidad solar se organiza desde ${formatPlanetBrief(p.sun)}. El Sol describe dónde buscas centro, dirección y sentido de vida. En esta posición, el propósito rara vez nace de lo superficial: nace de atravesar procesos, mirar verdades incómodas, transformar etapas y desarrollar una mirada que no se asusta ante lo profundo.
 
-El Sol muestra dónde buscas centro. La Luna muestra qué necesita tu mundo interno. El Ascendente muestra cómo empiezas los ciclos y cómo tu energía toca a los demás antes de que expliques quién eres.
+Tu mundo emocional se lee desde ${formatPlanetBrief(p.moon)}. La Luna muestra lo que necesitas para sentirte viva por dentro. Aquí aparece una necesidad de reconocimiento emocional, expresión y dignidad afectiva. No se trata solo de “querer atención”; se trata de necesitar que tu mundo interno tenga un lugar visible, noble y respetado.
 
-**3. Persona, máscara y defensa simbólica**
+El Ascendente en ${asc?.formatted || "posición no disponible"} muestra cómo empiezas los ciclos y cómo los demás suelen percibir tu energía. Esta entrada al mundo puede darte presencia, magnetismo y autoridad natural. Pero también puede exigirte demasiado: como si tuvieras que verte fuerte, clara o segura incluso cuando estás procesando algo complejo por dentro.
+
+La tarea central es unir estas tres capas: profundidad del Sol, expresión lunar y presencia ascendente. Cuando estas piezas se separan, puedes sentir intensidad interna, necesidad de ser vista y defensa externa funcionando en direcciones distintas. Cuando se integran, aparece una identidad madura: intensa sin ser reactiva, visible sin depender de aprobación, profunda sin vivir atrapada en control.
+
+**3. Persona, máscara y defensa interna**
 
 ${psychology.persona}
 
-La máscara no es falsa por sí misma. Es una forma de protección. El problema aparece cuando esa máscara se vuelve una armadura y ya no permite que tu mundo interno respire. En tu mapa, la defensa simbólica puede aparecer como fortaleza externa, reserva emocional o necesidad de sostener control cuando algo toca una zona sensible.
+La máscara no es falsa por sí misma. Es una forma de protección y adaptación. El problema aparece cuando esa máscara se vuelve una armadura y ya no permite que tu mundo interno respire. En tu mapa, la defensa interna puede aparecer como fortaleza externa, reserva emocional, ironía, control de lo que muestras o necesidad de observar mucho antes de confiar.
+
+Esta defensa suele activarse cuando algo toca vulnerabilidad: rechazo, pérdida de control, falta de reciprocidad, exposición emocional o sensación de no ser reconocida. En esos momentos, la Persona intenta protegerte mostrando presencia, distancia o autosuficiencia. La integración consiste en no castigar esa defensa, sino preguntarte qué está intentando cuidar.
+
+Una Persona madura no oculta tu sensibilidad: la administra. Te permite estar en el mundo con elegancia, límites y presencia, sin negar que también necesitas descanso, ternura, validación interna y espacios donde no tengas que demostrar nada.
 
 **4. Sombra principal e integración**
 
 ${psychology.shadow}
 
+La sombra no es un defecto. Es una parte de tu energía que todavía no encontró una forma consciente de expresarse. En tu caso, puede aparecer cuando la intensidad se mezcla con miedo a perder poder, cuando el deseo se vuelve apego, cuando el orgullo impide pedir lo que necesitas o cuando la desconfianza intenta proteger una sensibilidad que no quiere volver a ser herida.
+
 La integración no consiste en negar esa sombra, sino en reconocer cuándo aparece, qué intenta proteger y qué parte de ti necesita madurar. ${psychology.integration}
+
+Una señal de integración es que dejas de necesitar pruebas constantes para confiar en tu dirección. Otra señal es que puedes sostener una emoción intensa sin convertirla de inmediato en decisión, sospecha, distancia o control. La sombra se vuelve aliada cuando aprendes a leerla como información: te muestra dónde hay miedo, dónde hay deseo, dónde hay una necesidad no nombrada y dónde tu poder necesita una forma más limpia.
 `.trim();
   }
 
-  if (block.id === "complejos_fortalezas") {
+  if (block.id === "patrones_vinculos") {
     return `
-**5. Complejos simbólicos del mapa**
+**5. Patrones centrales del mapa**
 
-**${knots[0]?.title || "Complejo simbólico 1: amor, intensidad y valor propio"}**
+**${knots[0]?.title || "Patrón central 1: amor, intensidad y valor propio"}**
 Aspectos integrados: ${knots[0]?.aspects?.join(" · ") || "sin aspectos suficientes"}. ${knots[0]?.focus || ""}
 
-**${knots[1]?.title || "Complejo simbólico 2: identidad, poder y transformación"}**
+Este patrón puede vivirse como una tensión entre deseo profundo, necesidad de lealtad y miedo a no recibir la misma intensidad que entregas. No habla de un destino afectivo cerrado; habla de cómo eliges, cómo te vinculas, cómo pruebas la solidez del otro y cómo aprendes a distinguir profundidad real de apego emocional.
+
+**${knots[1]?.title || "Patrón central 2: identidad, poder y transformación"}**
 Aspectos integrados: ${knots[1]?.aspects?.join(" · ") || "sin aspectos suficientes"}. ${knots[1]?.focus || ""}
 
-**${knots[2]?.title || "Complejo simbólico 3: acción, palabra y expansión"}**
+Este patrón muestra una zona de poder personal. Puede darte resistencia, magnetismo y una capacidad fuerte para renacer después de etapas difíciles. En sombra, puede volverse control, orgullo defensivo o dificultad para soltar versiones antiguas de ti. Integrado, se convierte en autoridad interna: sabes cuándo cerrar, cuándo transformar y cuándo dejar de justificar lo que ya no sostiene tu vida.
+
+**${knots[2]?.title || "Patrón central 3: acción, palabra y expansión"}**
 Aspectos integrados: ${knots[2]?.aspects?.join(" · ") || "sin aspectos suficientes"}. ${knots[2]?.focus || ""}
+
+Este patrón muestra cómo tu mente, tu impulso y tu deseo de avanzar pueden trabajar juntos. En sombra, puede sentirse como dispersión, exceso de análisis o acciones tomadas desde urgencia. Integrado, te da estrategia: puedes nombrar lo complejo, moverte con inteligencia y convertir una visión interna en pasos concretos.
 
 **6. Amor, deseo y patrones vinculares**
 
-${formatPlanetBrief(p.venus)} y ${formatPlanetBrief(p.mars)} describen una forma de amar que no se sostiene con tibieza. Venus muestra cómo eliges y recibes afecto; Marte, cómo deseas, persigues o defiendes tu impulso. La clave no está en vivir vínculos más intensos, sino más conscientes: amor que no te borre, deseo que no te disperse y lealtad que no se confunda con aguantar lo que te quita centro.
+${formatPlanetBrief(p.venus)} y ${formatPlanetBrief(p.mars)} describen una forma de amar que no se sostiene con tibieza. Venus muestra cómo eliges, qué te atrae, cómo recibes afecto y qué tipo de vínculo despierta tu deseo de profundidad. Marte muestra cómo actúas cuando deseas algo, cómo persigues una respuesta y cómo defiendes tu impulso.
+
+En tu mapa, el amor no puede sostenerse solo con promesas bonitas. Necesitas coherencia, presencia y una sensación de verdad. La atracción puede nacer de la intensidad, pero la estabilidad necesita algo más: reciprocidad emocional, palabra clara, deseo con dirección y una persona capaz de sostener conversaciones reales, no solo momentos intensos.
+
+La sombra vincular aparece cuando confundes profundidad con fusión, lealtad con aguante o deseo con destino. Una relación puede sentirse muy fuerte y aun así no ser sana para tu centro. Tu mapa pide aprender a distinguir entre pareja espejo y pareja de evolución. La pareja espejo activa tu herida, tu orgullo, tu ansiedad o tu necesidad de control. La pareja de evolución también puede tocar zonas profundas, pero no te obliga a traicionarte para sostener el vínculo.
+
+Si la pregunta gira en torno a amor o pareja, la clave no es pedirle al mapa un nombre exacto. La clave es mirar el patrón: quién te devuelve centro, quién te hace actuar desde miedo, quién te ofrece presencia real y quién solo intensifica una parte tuya que ya necesita madurar.
 
 **7. Mente, palabra y estrategia**
 
-Con ${formatPlanetBrief(p.mercury)}, tu mente necesita leer debajo de la superficie. No procesa solo datos: busca intención, motivo, grieta, patrón. Esa lucidez puede ser una herramienta poderosa cuando la usas para ordenar, estudiar, crear estrategia o nombrar lo que estaba confuso.
+Con ${formatPlanetBrief(p.mercury)}, tu mente necesita leer debajo de la superficie. No procesa solo datos: busca intención, motivo, grieta, patrón. Esta lucidez puede ser una herramienta poderosa cuando la usas para ordenar, estudiar, crear estrategia o nombrar lo que estaba confuso.
+
+Tu palabra puede tener filo, precisión y magnetismo. Cuando estás centrada, puedes decir lo que otros rodean, detectar contradicciones y convertir una intuición en argumento. Cuando estás en sombra, puedes callar demasiado hasta acumular intensidad, o hablar desde defensa cuando algo toca una zona sensible.
+
+La estrategia está en no usar tu mente solo para protegerte. También puede servirte para construir: método, escritura, análisis, consultoría, investigación, comunicación profunda, gestión de crisis, lectura de procesos o creación de sistemas. Tu mente funciona mejor cuando tiene una pregunta potente y un objetivo claro.
 
 **8. Fortalezas psicológicas del mapa**
 
 ${psychology.strength}
 
 Tus fortalezas no son solo cualidades bonitas: son recursos de integración. Cuando aparecen con conciencia, te ayudan a transformar intensidad en criterio, presencia en liderazgo y sensibilidad en dirección. Cuando aparecen sin conciencia, pueden convertirse en defensa, orgullo, control o agotamiento.
+
+Entre tus fortalezas principales aparece la capacidad de leer lo que no se dice. Eso puede servirte en relaciones, trabajo, creación, estrategia y toma de decisiones. También aparece una fuerza de presencia: cuando decides ocupar tu lugar, tu energía no pasa desapercibida. La tercera fortaleza es la resiliencia transformadora: no se trata de aguantar por aguantar, sino de convertir experiencia en comprensión y comprensión en dirección.
+
+La pregunta práctica es esta: ¿dónde estás usando tus dones solo para sobrevivir, y dónde puedes empezar a usarlos para construir algo con forma? Ahí está una diferencia importante. El mismo mapa que te hace intensa también puede hacerte precisa. El mismo mapa que te hace sensible también puede hacerte estratégica. El mismo mapa que te vuelve profunda también puede ayudarte a crear una vida con más poder propio.
 `.trim();
   }
+
+  const purposeExtra =
+    focusProfile.type === "proposito"
+      ? "Como tu pregunta apunta a propósito, el mapa debe leerse como una brújula de dirección. No busca darte una profesión única, sino mostrar qué tipo de energía vienes a ordenar y ofrecer. Tu propósito aparece cuando unes profundidad, expresión y utilidad: mirar lo que otros evitan, darle lenguaje a lo complejo y convertir experiencia en una forma de guía, creación, método o transformación."
+      : "";
+
+  const loveExtra =
+    focusProfile.type === "amor"
+      ? "Como tu pregunta apunta a vínculos, este mapa pide leer propósito también desde la forma en que amas. Hay relaciones que despiertan intensidad pero no dirección; otras te devuelven centro. El propósito afectivo no está en encontrar a alguien que complete tu historia, sino en elegir desde una identidad más completa."
+      : "";
 
   return `
 **9. Propósito de vida según tu mapa**
 
 Tu propósito no se reduce a una profesión. Se expresa como una forma de estar en el mundo: convertir intensidad en criterio, experiencia en voz propia y sensibilidad en dirección. Con el número de vida ${profile.numerologia.numeroVida}, tu camino también pide expresión; con el año personal ${profile.numerologia.anioPersonal}, el ciclo actual abre una etapa donde comunicar, crear y mostrarte tiene más peso.
 
-Lo que vienes a transformar no es solo una situación externa, sino la forma en que reaccionas cuando sientes que pierdes control, reconocimiento o claridad. Lo que vienes a expresar es una voz más precisa, una forma de mirar lo complejo sin huir de ello y una capacidad para convertir experiencias intensas en comprensión útil.
+${purposeExtra}
+
+${loveExtra}
+
+Lo que vienes a transformar no es solo una situación externa, sino la forma en que reaccionas cuando sientes que pierdes control, reconocimiento o claridad. Tu mapa pide transformar la intensidad en lucidez, la sensibilidad en criterio y la necesidad de reconocimiento en presencia propia.
+
+Lo que vienes a expresar es una voz más precisa. Una forma de mirar lo complejo sin huir de ello. Una capacidad para convertir experiencias intensas en comprensión útil. Esto puede manifestarse en creación, análisis, liderazgo, enseñanza, escritura, orientación, gestión de procesos, investigación, trabajo con crisis, transformación personal o construcción de proyectos con identidad propia.
+
+Los territorios favorables son aquellos donde hay profundidad, autonomía, estrategia, comunicación, transformación y posibilidad de construir algo con sello personal. Los ambientes que activan tu energía son los que te permiten pensar, decidir, crear y tener una función real. Los ambientes que la apagan son los que te obligan a reducir tu percepción, callar tu criterio o sostener una versión demasiado pequeña de ti.
 
 **10. Vocación aplicada y dirección profesional**
 
 Tu mapa favorece roles donde puedas leer lo que no está dicho, investigar causas, transformar procesos, comunicar con intensidad, sostener criterio propio, trabajar con temas complejos y construir algo estable desde una visión personal.
 
-Los ambientes que activan tu energía son aquellos donde hay profundidad, autonomía, estrategia, análisis, creación o transformación. Los ambientes que la apagan son los que te obligan a reducir tu percepción, callar tu criterio o sostener una versión demasiado pequeña de ti.
+La Casa X en ${h10?.sign || "posición no disponible"} habla de dirección profesional, reputación y legado. No marca una sola carrera; marca un estilo de construcción. Tu vocación necesita forma, constancia y valor tangible. No basta con sentir intensidad o tener visión: el mapa pide convertir eso en estructura, oferta, método, lenguaje, servicio o proyecto.
+
+Mercurio muestra la forma en que piensas y comunicas. Marte muestra cómo actúas. Saturno muestra dónde debes madurar. Cuando estas fuerzas trabajan juntas, aparece una ruta profesional más clara: observar, ordenar, decidir, comunicar y sostener. Tu trabajo ideal no debería vaciarte para probar tu valor; debería permitirte usar tu profundidad con estrategia.
+
+Los ambientes adecuados para ti son aquellos con autonomía, responsabilidad real, posibilidad de análisis y margen para mejorar algo. Los ambientes menos favorables son los excesivamente superficiales, caóticos sin propósito, rígidos sin sentido o donde tu percepción se vuelve amenaza para quienes prefieren no mirar el fondo de las cosas.
 
 **11. Ciclo actual y patrón de evolución**
 
 El año personal ${profile.numerologia.anioPersonal} marca un clima de expresión, visibilidad y movimiento creativo. Este ciclo te pide poner en palabras lo que antes cargabas en silencio, probar una forma más clara de mostrarte y revisar qué elecciones realmente acompañan la identidad que estás construyendo.
+
+La evolución de este momento no consiste en acelerar todo. Consiste en elegir mejor dónde pones tu energía. Un año personal 3 puede abrir comunicación, exposición, creatividad, vínculos, movimiento y oportunidades de mostrar una versión más expresiva de ti. Pero también puede dispersarte si no hay dirección.
+
+El patrón de evolución es este: dejar de vivir la intensidad como algo que solo se siente y empezar a usarla como algo que construye. No todo lo que te mueve merece tu entrega. No todo lo que te atrae merece tu tiempo. No todo lo que sabes percibir necesita convertirse en carga. Tu ciclo actual pide seleccionar.
 
 **12. Mapa de integración personal**
 
@@ -1716,7 +1799,11 @@ El año personal ${profile.numerologia.anioPersonal} marca un clima de expresió
 
 **13. Cierre del mapa**
 
-Tu mapa no te pide ser más intensa; te pide ser más precisa con tu intensidad. No te pide apagar la sensibilidad; te pide darle forma. No te pide esperar una señal perfecta; te pide reconocer dónde tu energía ya sabe. La dirección aparece cuando dejas de justificar lo que te fragmenta y empiezas a construir desde lo que te devuelve centro.
+Tu mapa no te pide ser más intensa; te pide ser más precisa con tu intensidad. No te pide apagar la sensibilidad; te pide darle forma. No te pide esperar una señal perfecta; te pide reconocer dónde tu energía ya sabe.
+
+La dirección aparece cuando dejas de justificar lo que te fragmenta y empiezas a construir desde lo que te devuelve centro. Tu carta muestra una fuerza que no nació para vivir en superficie: nació para mirar, transformar, expresar y construir una vida con más coherencia interna.
+
+El cierre real de este mapa no es una frase bonita. Es una decisión: dejar de usar tu profundidad solo para resistir y empezar a usarla para elegir. Cuando tu presencia, tu deseo, tu palabra y tu vocación se alinean, tu energía deja de sentirse como peso y empieza a sentirse como camino.
 `.trim();
 }
 
@@ -1726,53 +1813,6 @@ function formatPlanetBrief(planet) {
   }
 
   return `${planet.label || "Planeta"} en ${planet.formatted || planet.sign || "posición no disponible"}`;
-}
-
-function formatTopAspectValueLines(aspects) {
-  if (!aspects.length) {
-    return "- No se detectaron aspectos mayores prioritarios dentro del orbe definido.";
-  }
-
-  return aspects
-    .map((aspect, index) => {
-      return `- ${index + 1}. ${aspect.description} — orbe ${aspect.orb}°. Clave de lectura: ${getAspectValueKeyword(aspect)}.`;
-    })
-    .join("\n");
-}
-
-function getAspectValueKeyword(aspect) {
-  const name = String(aspect?.aspect || "").toLowerCase();
-  const description = String(aspect?.description || "").toLowerCase();
-
-  if (name.includes("conjunción")) {
-    return "fusión de fuerzas que no puedes separar; pide conciencia para que no opere en automático";
-  }
-
-  if (name.includes("cuadratura")) {
-    return "fricción interna que se vuelve motor cuando deja de vivirse como sabotaje";
-  }
-
-  if (name.includes("oposición")) {
-    return "polaridad que exige diálogo entre dos necesidades";
-  }
-
-  if (name.includes("trígono")) {
-    return "talento natural que conviene usar con intención";
-  }
-
-  if (name.includes("sextil")) {
-    return "oportunidad práctica que se activa con decisión";
-  }
-
-  if (description.includes("plut")) {
-    return "transformación, intensidad y recuperación de poder personal";
-  }
-
-  if (description.includes("saturno")) {
-    return "madurez, límite y construcción";
-  }
-
-  return "punto de aprendizaje aplicable";
 }
 
 function formatKeyHouseValueLines(houses) {
@@ -1871,13 +1911,23 @@ function buildMovementLine({
 }
 
 function sanitizePremiumText(text) {
-  let output = String(text || "").trim();
-
-  for (const [pattern, replacement] of FORBIDDEN_REPLACEMENTS) {
-    output = output.replace(pattern, replacement);
-  }
-
-  return output
+  return String(text || "")
+    .replace(/en conclusión,?/gi, "")
+    .replace(/en resumen,?/gi, "")
+    .replace(/aquí te presento/gi, "")
+    .replace(/lectura simbólica/gi, "lectura profunda")
+    .replace(/psicología simbólica/gi, "mapa interior")
+    .replace(/complejos simbólicos/gi, "patrones centrales")
+    .replace(/complejo simbólico/gi, "patrón central")
+    .replace(/defensa simbólica/gi, "defensa interna")
+    .replace(/sombra simbólica/gi, "sombra")
+    .replace(/karma simbólico/gi, "patrones repetitivos")
+    .replace(/simbólico/gi, "interior")
+    .replace(/simbólica/gi, "interna")
+    .replace(/diagnóstico/gi, "lectura profunda")
+    .replace(/trauma/gi, "herida interna")
+    .replace(/patología/gi, "patrón")
+    .replace(/enfermedad/gi, "tensión")
     .replace(/\n{3,}/g, "\n\n")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/ +\n/g, "\n")
@@ -1954,7 +2004,7 @@ ${enfoqueRespuesta}
 Lo que tu mapa te pide mirar:
 No necesitas forzar una respuesta inmediata. Necesitas observar qué se repite, qué te da paz, qué te consume y qué elección te devuelve centro.
 
-Esta es una lectura inicial. El Mapa Astral Profundo abre Sol, Luna, Ascendente, planetas personales, casas, aspectos, misión, vínculos, vocación, sombra simbólica, fortalezas internas, arquetipos y ciclo actual.`;
+Esta es una lectura inicial. El Mapa Astral Profundo abre Sol, Luna, Ascendente, planetas personales, casas, aspectos, misión, vínculos, vocación, sombra, fortalezas internas, arquetipos y ciclo actual.`;
 }
 
 function buildBasicFocusResponse({
@@ -2129,6 +2179,14 @@ function formatAspectLines(aspects) {
       return `- ${aspect.description} | Orbe: ${aspect.orb}° | Distancia: ${aspect.distance}°`;
     })
     .join("\n");
+}
+
+function includesAny(value, terms) {
+  const normalized = normalizeSignName(value);
+
+  return terms.some((term) => {
+    return normalized.includes(normalizeSignName(term));
+  });
 }
 
 function getSunSign(dateValue) {
