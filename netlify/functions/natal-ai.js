@@ -39,65 +39,78 @@ const ZODIAC_ORDER = [
 const BLOCKS = [
   {
     id: "bloque_1_identidad",
-    title: "Bloque 1 · Identidad central",
-    maxTokens: 3100,
+    title: "Bloque 1 · Arquitectura de identidad",
+    maxTokens: 3000,
     sections: [
-      "1. Apertura del mapa",
-      "2. Resumen ejecutivo del mapa",
-      "3. La tríada central: Sol, Luna y Ascendente",
-      "4. Sol: identidad, propósito consciente y dirección vital",
-      "5. Luna: mundo emocional, necesidad interna y refugio",
-      "6. Ascendente: presencia, cuerpo simbólico y camino de desarrollo",
+      "1. Núcleo visible e identidad profunda",
+      "2. Contradicciones internas principales",
+      "3. Sol, Luna y Ascendente como sistema",
+      "4. Lo que esta carta protege",
+      "5. Lo que esta carta viene a desarrollar",
     ],
-    instruction: `Este bloque debe abrir el mapa con fuerza y especificidad. Integra Sol, Luna, Ascendente, elemento dominante y modalidad dominante. No hagas una explicación aislada de cada símbolo: traduce cómo conviven entre sí. Evita frases planas como "gran capacidad", "conexión profunda", "persona especial" o "tienes que brillar".`,
+    instruction: `Este bloque debe abrir el mapa sin lenguaje de plantilla. Debe integrar Sol, Luna, Ascendente, elemento dominante y modalidad dominante como una arquitectura psicológica y simbólica. No expliques cada símbolo como glosario. Traduce cómo esa combinación se vive en decisiones, vínculos, necesidad de control, deseo de expresión, miedo a perder poder personal y forma de sostener presencia. No uses "Al entrar en tu mapa", "En resumen", "sugiere que tienes una capacidad" ni "profunda conexión".`,
   },
   {
-    id: "bloque_2_planetas_casas_aspectos",
-    title: "Bloque 2 · Planetas, casas y aspectos",
+    id: "bloque_2_mecanica_astral",
+    title: "Bloque 2 · Mecánica astral aplicada",
     maxTokens: 3400,
     sections: [
-      "7. Mercurio: mente, palabra, estrategia y toma de decisiones",
-      "8. Venus: amor, valor propio, placer y elección afectiva",
-      "9. Marte: deseo, acción, conflicto y fuerza vital",
-      "10. Júpiter y Saturno: expansión, límites y madurez",
-      "11. Urano, Neptuno y Plutón: capas profundas y generacionales",
-      "12. Casas principales: I, IV, VII y X",
-      "13. Aspectos principales del mapa",
-      "14. Elementos y modalidades dominantes",
+      "6. Mente, palabra y estrategia",
+      "7. Amor, deseo y valor propio",
+      "8. Acción, conflicto y dirección",
+      "9. Expansión, límites y madurez",
+      "10. Casas principales: identidad, raíz, vínculo y vocación",
+      "11. Aspectos prioritarios del mapa",
+      "12. Elemento y modalidad dominantes",
     ],
-    instruction: `Este bloque debe ser el más astrológico. Usa casas derivadas, casas principales y aspectos por orbe. En aspectos, explica cómo se sienten, qué don o tensión activan y cómo se trabajan. No escribas listas secas. No repitas "esto sugiere" en cada párrafo.`,
+    instruction: `Este bloque debe ser técnico pero claro. Usa Mercurio, Venus, Marte, Júpiter, Saturno, casas derivadas, casas I/IV/VII/X y aspectos por orbe. Cada aspecto debe explicarse en tres capas: cómo se siente, qué patrón activa y cómo se usa con conciencia. No repitas "esto sugiere". No uses "bienestar", "hábitos saludables" ni "equilibrio trabajo-vida" como salida genérica.`,
   },
   {
-    id: "bloque_3_integracion",
-    title: "Bloque 3 · Integración vital",
-    maxTokens: 3400,
+    id: "bloque_3_valor_calumira",
+    title: "Bloque 3 · Integración Calumira",
+    maxTokens: 3600,
     sections: [
-      "15. Misión personal y propósito",
-      "16. Amor y vínculos",
-      "17. Vocación, dinero y dirección profesional",
-      "18. Karma simbólico y patrones repetitivos",
-      "19. Ciclo actual",
-      "20. Mapa de acción personal",
-      "21. Cierre del mapa",
+      "13. Misión personal y propósito",
+      "14. Amor y vínculos",
+      "15. Vocación, dinero y dirección profesional",
+      "16. Karma simbólico y patrones repetitivos",
+      "17. Ciclo actual",
+      "18. Mapa de acción personal",
+      "19. Cierre Calumira",
     ],
-    instruction: `Este bloque debe responder el enfoque de la persona y cerrar el producto como lectura premium. En "Mapa de acción personal", da 7 recomendaciones concretas con título, explicación y práctica. No menciones salud, terapia, diagnóstico, riqueza, promesas ni futuro brillante. El cierre debe ser sobrio, memorable y sin "En conclusión".`,
+    instruction: `Este bloque debe ser el más valioso y práctico. Responde el enfoque de la persona. En "Mapa de acción personal", crea 7 acciones específicas conectadas a la carta, cada una con: decisión, práctica concreta y señal de avance. No menciones salud, terapia, diagnóstico, riqueza, promesas, futuro brillante, prosperidad feliz ni consejos genéricos. El cierre debe sonar como Calumira: sobrio, memorable, directo y útil.`,
   },
 ];
 
 const FORBIDDEN_REPLACEMENTS = [
   [/en conclusión,?/gi, ""],
+  [/en resumen,?/gi, ""],
   [/aquí te presento/gi, ""],
+  [/al entrar en tu mapa astral,?/gi, "Tu mapa abre con una tensión clara:"],
   [/parece que/gi, ""],
   [/podemos ver/gi, ""],
+  [/esto sugiere que tienes una capacidad para/gi, "esto marca una forma de"],
+  [/sugiere que tienes una capacidad para/gi, "marca una forma de"],
+  [/sugiere que tienes una gran capacidad para/gi, "marca una forma intensa de"],
+  [/sugiere que podrías experimentar/gi, "puede sentirse como"],
+  [/sugiere que/gi, "señala que"],
   [/sigue tu corazón/gi, "elige con claridad"],
   [/sigue tu pasión/gi, "ordena tu deseo"],
   [/tu futuro es brillante/gi, "tu dirección se fortalece cuando actúas con conciencia"],
+  [/futuro más próspero y feliz/gi, "camino más consciente y coherente"],
+  [/próspero y feliz/gi, "consciente y coherente"],
   [/no tengas miedo/gi, "actúa con presencia"],
   [/lo divino/gi, "lo simbólico"],
   [/que la luz de[^.]+\./gi, ""],
-  [/cuida tu salud[^.]*\./gi, "cuida tu energía cotidiana con límites, descanso y orden interno."],
+  [/cuida tu salud[^.]*\./gi, "ordena tu energía cotidiana con límites, descanso y presencia."],
+  [/hábitos saludables/gi, "rutinas conscientes"],
+  [/límites saludables/gi, "límites claros"],
+  [/bienestar y productividad/gi, "presencia, orden y dirección"],
+  [/bienestar/gi, "centro interno"],
   [/gran capacidad/gi, "capacidad"],
   [/conexión profunda/gi, "vínculo real"],
+  [/conectar con los demás/gi, "vincularte desde presencia"],
+  [/persona muy especial/gi, "persona con una configuración particular"],
 ];
 
 const supabase = createSupabaseClient();
@@ -394,7 +407,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       pregunta: payload.pregunta || null,
       formato: "pantalla_pdf",
       motor_astrologico: "natal-chart-v1",
-      prompt_version: "calumira_mapa_astral_profundo_v5_bloques",
+      prompt_version: "calumira_mapa_astral_profundo_v6_valor_calumira",
       signo_solar: astralChart?.planets?.sun?.sign || profile.signo.name,
       signo_lunar: astralChart?.planets?.moon?.sign || null,
       ascendente: astralChart?.ascendant?.sign?.name || null,
@@ -402,7 +415,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       dominante_modalidad: astralChart?.dominant?.dominant_modality || null,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
-      generacion: "bloques_3_partes",
+      generacion: "bloques_3_partes_mas_capa_valor",
       astral_chart: astralChart,
     },
   });
@@ -415,7 +428,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_deep_generated_v5_blocks_astrological",
+    etapa: "natal_deep_generated_v6_value_astrological",
     consulta_id: consulta.id,
     tipo_lectura: "profundo",
     producto_id: PRODUCTO_NATAL,
@@ -544,7 +557,7 @@ async function saveNatalConsulta({
     datos: {
       perfil: profile,
       astral_chart: astralChart || null,
-      version: astralChart ? "calumira_mapa_astral_v5_bloques" : "calumira_natal_basico_v5",
+      version: astralChart ? "calumira_mapa_astral_v6_valor_calumira" : "calumira_natal_basico_v5",
     },
   };
 
@@ -647,21 +660,29 @@ async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
     astralChart,
   });
 
+  const valueLayer = buildCalumiraValueLayer({
+    payload,
+    profile,
+    astralChart,
+  });
+
   const prompts = BLOCKS.map((block) => buildBlockPrompt({
     block,
     sharedContext,
+    valueLayer,
   }));
 
   const results = await Promise.all(
     prompts.map((prompt, index) => callGroq(prompt, {
       maxTokens: BLOCKS[index].maxTokens,
-      temperature: 0.5,
+      temperature: 0.43,
     }))
   );
 
-  const rawText = results
-    .map((result) => result.texto)
-    .join("\n\n");
+  const rawText = [
+    valueLayer,
+    ...results.map((result) => result.texto),
+  ].join("\n\n");
 
   const texto = sanitizePremiumText(rawText);
 
@@ -669,7 +690,12 @@ async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
     texto,
     modelo: uniqueValues(results.map((result) => result.modelo)).join(" + ") || CONFIG.groqModel,
     tokens: results.reduce((sum, result) => sum + (Number(result.tokens) || 0), 0) || null,
-    prompt: prompts.join("\n\n--- BLOQUE SIGUIENTE ---\n\n"),
+    prompt: [
+      "CAPA DE VALOR LOCAL CALUMIRA:",
+      valueLayer,
+      "\n--- PROMPTS DE BLOQUES ---\n",
+      prompts.join("\n\n--- BLOQUE SIGUIENTE ---\n\n"),
+    ].join("\n\n"),
   };
 }
 
@@ -771,16 +797,28 @@ NUMEROLOGÍA COMPLEMENTARIA
 `.trim();
 }
 
-function buildBlockPrompt({ block, sharedContext }) {
+function buildBlockPrompt({ block, sharedContext, valueLayer }) {
   return `
 Genera únicamente este bloque del MAPA ASTRAL PROFUNDO CALUMIRA:
 ${block.title}
 
-Este es un producto de pago. La persona no compró un horóscopo: compró un mapa de vida astrológico.
+La persona no compró un horóscopo: compró una herramienta de lectura personal.
+Este producto debe sentirse distinto a los mapas gratuitos de internet porque:
+- usa la carta calculada,
+- integra contradicciones internas,
+- traduce símbolos en decisiones reales,
+- entrega una brújula práctica,
+- responde el enfoque de la persona,
+- evita relleno espiritual o frases de autoayuda.
+
 Debes escribir solo las secciones indicadas para este bloque, con los números y títulos exactos.
 No incluyas introducción adicional fuera de las secciones.
 
 ${sharedContext}
+
+CAPA DE VALOR CALUMIRA YA INCLUIDA EN EL INFORME
+No repitas esta capa literalmente. Úsala como guía para profundizar:
+${valueLayer}
 
 SECCIONES QUE DEBES GENERAR
 ${block.sections.map((section) => `- **${section}**`).join("\n")}
@@ -792,9 +830,9 @@ REGLAS DE CALIDAD
 - Escribe en segunda persona: tú, tu, te.
 - Usa tono íntimo, claro, sobrio y elegante.
 - No uses frases de autoayuda básica.
-- No uses “aquí te presento”, “en conclusión”, “sigue tu pasión”, “sigue tu corazón”, “conecta con los demás”, “lo divino”, “no tengas miedo”, “eres una persona muy especial”, “tu futuro es brillante”.
-- No uses “gran capacidad” más de una vez. Mejor explica cómo opera esa capacidad en la vida concreta.
-- No uses el patrón “X indica que...” en cada párrafo. Varía la redacción.
+- No uses “al entrar en tu mapa”, “aquí te presento”, “en resumen”, “en conclusión”, “sigue tu pasión”, “sigue tu corazón”, “conecta con los demás”, “lo divino”, “no tengas miedo”, “eres una persona muy especial”, “tu futuro es brillante”.
+- No uses “gran capacidad”. Explica cómo opera cada fuerza en la vida concreta.
+- No uses el patrón “X sugiere que...” ni “X indica que...” en cada párrafo.
 - No escribas como Wikipedia ni como manual académico.
 - No inventes planetas, casas, aspectos ni posiciones que no estén en los datos.
 - No afirmes destino fijo ni predicciones absolutas.
@@ -803,13 +841,195 @@ REGLAS DE CALIDAD
 - No menciones IA, modelos, sistemas internos, bases de datos, Groq, Supabase ni PayPal.
 - Karma significa patrón repetitivo, memoria emocional, aprendizaje o dinámica transformable. Nunca fatalismo.
 - Cada sección debe aportar una capa nueva.
-- Usa párrafos amplios, no frases sueltas.
+- Usa párrafos amplios, con ejemplos simbólicos y decisiones concretas.
 - No cierres el bloque con despedida.
 
 FORMATO
-Usa títulos en negrita exactamente así: **1. Apertura del mapa**
-Escribe entre 1200 y 1800 palabras para este bloque.
+Usa títulos en negrita exactamente así: **1. Núcleo visible e identidad profunda**
+Escribe entre 1300 y 1900 palabras para este bloque.
 `.trim();
+}
+
+function buildCalumiraValueLayer({ payload, profile, astralChart }) {
+  const planets = astralChart.planets || {};
+  const ascendant = astralChart.ascendant || {};
+  const houses = Array.isArray(astralChart.houses) ? astralChart.houses : [];
+  const aspects = Array.isArray(astralChart.aspects) ? astralChart.aspects : [];
+  const dominant = astralChart.dominant || {};
+  const numerologia = profile.numerologia;
+
+  const sun = planets.sun;
+  const moon = planets.moon;
+  const mercury = planets.mercury;
+  const venus = planets.venus;
+  const mars = planets.mars;
+  const jupiter = planets.jupiter;
+  const saturn = planets.saturn;
+  const topAspects = aspects.slice(0, 7);
+
+  return `
+**Brújula Calumira del mapa**
+
+Esta sección resume lo que vuelve único este informe frente a una carta natal automática: no solo enumera posiciones; ordena el mapa en ejes de decisión, tensiones prioritarias y señales prácticas.
+
+**Arquitectura base**
+- Núcleo solar: ${formatPlanetBrief(sun)}. Marca la forma en que construyes identidad, voluntad y dirección consciente.
+- Necesidad emocional: ${formatPlanetBrief(moon)}. Muestra lo que tu mundo interno necesita para sentirse visto, sostenido y regulado.
+- Ruta de entrada al mundo: ${ascendant?.formatted || "Ascendente no calculado"}. Describe cómo inicias ciclos, cómo te perciben y qué tipo de presencia estás aprendiendo a ocupar.
+- Elemento dominante: ${dominant?.dominant_element?.name || "No identificado"}. Es el tono que más pesa en tu mapa.
+- Modalidad dominante: ${dominant?.dominant_modality?.name || "No identificada"}. Describe tu forma de sostener, cambiar o iniciar procesos.
+- Número de vida: ${numerologia.numeroVida}. Funciona como hilo complementario, no como sustituto de la carta.
+- Año personal: ${numerologia.anioPersonal}. Señala el clima simbólico del ciclo actual.
+
+**Matriz de lectura rápida**
+- Identidad y raíz: ${formatPlanetBrief(sun)} + Casa ${deriveWholeSignHouse(sun?.sign, ascendant) || "?"}. Tu centro no se entiende solo por el signo solar; también por el área de vida donde ese Sol busca hacerse dueño de sí.
+- Emoción y visibilidad: ${formatPlanetBrief(moon)} + Casa ${deriveWholeSignHouse(moon?.sign, ascendant) || "?"}. Tu necesidad emocional se activa cuando hay exposición, reconocimiento, refugio o pertenencia.
+- Mente y estrategia: ${formatPlanetBrief(mercury)} + Casa ${deriveWholeSignHouse(mercury?.sign, ascendant) || "?"}. Aquí se ve cómo procesas, decides, nombras y defiendes tu lectura de la realidad.
+- Amor y valor propio: ${formatPlanetBrief(venus)} + Casa ${deriveWholeSignHouse(venus?.sign, ascendant) || "?"}. Aquí aparecen patrones de deseo, elección afectiva y autoestima.
+- Acción y conflicto: ${formatPlanetBrief(mars)} + Casa ${deriveWholeSignHouse(mars?.sign, ascendant) || "?"}. Este punto muestra cómo tomas iniciativa, cómo discutes, cómo deseas y cómo puedes dispersarte o enfocarte.
+- Expansión y límite: ${formatPlanetBrief(jupiter)} / ${formatPlanetBrief(saturn)}. Este eje muestra dónde creces y dónde la vida te pide estructura.
+
+**Aspectos prioritarios por orbe**
+${formatTopAspectValueLines(topAspects)}
+
+**Casas de destino práctico**
+${formatKeyHouseValueLines(houses)}
+
+**Diferencial Calumira**
+- Pregunta guía del mapa: ${payload.pregunta || "No indicada"}.
+- Tensión principal a observar: ${buildMainTensionLine({ sun, moon, ascendant, dominant, topAspects })}
+- Don utilizable: ${buildGiftLine({ mercury, venus, mars, jupiter, dominant })}
+- Riesgo de sombra: ${buildShadowLine({ sun, moon, mars, saturn, dominant })}
+- Movimiento recomendado: ${buildMovementLine({ ascendant, saturn, numerologia })}
+`.trim();
+}
+
+function formatPlanetBrief(planet) {
+  if (!planet) return "No calculado";
+
+  const house = planet.house ? `, casa ${planet.house}` : "";
+  return `${planet.label || "Planeta"} en ${planet.formatted || planet.sign || "posición no disponible"}${house}`;
+}
+
+function formatTopAspectValueLines(aspects) {
+  if (!aspects.length) {
+    return "- No se detectaron aspectos mayores prioritarios dentro del orbe definido.";
+  }
+
+  return aspects
+    .map((aspect, index) => {
+      return `- ${index + 1}. ${aspect.description} — orbe ${aspect.orb}°. Clave Calumira: ${getAspectValueKeyword(aspect)}.`;
+    })
+    .join("\n");
+}
+
+function getAspectValueKeyword(aspect) {
+  const name = String(aspect?.aspect || "").toLowerCase();
+  const description = String(aspect?.description || "").toLowerCase();
+
+  if (name.includes("conjunción")) {
+    return "fusión de fuerzas que no puedes separar; pide conciencia para que no opere en automático";
+  }
+
+  if (name.includes("cuadratura")) {
+    return "fricción interna que se vuelve motor cuando deja de vivirse como sabotaje";
+  }
+
+  if (name.includes("oposición")) {
+    return "polaridad que exige diálogo entre dos necesidades";
+  }
+
+  if (name.includes("trígono")) {
+    return "talento natural que conviene usar con intención";
+  }
+
+  if (name.includes("sextil")) {
+    return "oportunidad práctica que se activa con decisión";
+  }
+
+  if (description.includes("plut")) {
+    return "transformación, intensidad y recuperación de poder personal";
+  }
+
+  if (description.includes("saturno")) {
+    return "madurez, límite y construcción";
+  }
+
+  return "punto de aprendizaje aplicable";
+}
+
+function formatKeyHouseValueLines(houses) {
+  const keys = [1, 4, 7, 10];
+  const selected = keys
+    .map((number) => houses.find((house) => house.house === number))
+    .filter(Boolean);
+
+  if (!selected.length) {
+    return "- Casas principales no disponibles.";
+  }
+
+  return selected
+    .map((house) => `- Casa ${house.house} en ${house.sign}: ${house.meaning}.`)
+    .join("\n");
+}
+
+function buildMainTensionLine({ sun, moon, ascendant, dominant, topAspects }) {
+  const firstTenseAspect = topAspects.find((aspect) => {
+    const name = String(aspect.aspect || "").toLowerCase();
+    return name.includes("cuadratura") || name.includes("oposición") || name.includes("conjunción");
+  });
+
+  if (firstTenseAspect) {
+    return `${firstTenseAspect.description} muestra una tensión que debe traducirse en decisión consciente, no en reacción automática.`;
+  }
+
+  return `La combinación de ${sun?.sign || "tu Sol"}, ${moon?.sign || "tu Luna"} y Ascendente ${ascendant?.sign?.name || ""} pide coherencia entre intensidad interna, necesidad emocional y presencia externa.`;
+}
+
+function buildGiftLine({ mercury, venus, mars, jupiter, dominant }) {
+  const element = dominant?.dominant_element?.name || "";
+
+  if (element === "Agua") {
+    return `leer atmósferas, detectar verdades emocionales y convertir intensidad en criterio.`;
+  }
+
+  if (element === "Tierra") {
+    return `volver concreto lo complejo y construir estabilidad sin perder sensibilidad.`;
+  }
+
+  if (element === "Aire") {
+    return `nombrar patrones, conectar ideas y abrir conversación donde había confusión.`;
+  }
+
+  if (element === "Fuego") {
+    return `activar movimiento, sostener coraje y encender dirección en momentos de estancamiento.`;
+  }
+
+  return `usar tu mente (${mercury?.sign || "Mercurio"}), tu deseo (${mars?.sign || "Marte"}) y tu forma de valorar (${venus?.sign || "Venus"}) como brújula práctica.`;
+}
+
+function buildShadowLine({ sun, moon, mars, saturn, dominant }) {
+  const modality = dominant?.dominant_modality?.name || "";
+
+  if (modality === "Fija") {
+    return `quedarte demasiado tiempo sosteniendo una forma, vínculo o identidad que ya pidió transformación.`;
+  }
+
+  if (modality === "Mutable") {
+    return `adaptarte tanto que tu energía se disperse antes de tomar posición.`;
+  }
+
+  if (modality === "Cardinal") {
+    return `empezar desde urgencia y abandonar el proceso cuando exige paciencia.`;
+  }
+
+  return `confundir intensidad con dirección y reacción con verdad.`;
+}
+
+function buildMovementLine({ ascendant, saturn, numerologia }) {
+  const ascSign = ascendant?.sign?.name || "tu Ascendente";
+  const saturnSign = saturn?.sign || "Saturno";
+  return `tomar tu presencia ${ascSign} como punto de partida, ordenar la exigencia de ${saturnSign} y usar el año personal ${numerologia.anioPersonal} como ciclo de práctica consciente.`;
 }
 
 function sanitizePremiumText(text) {
