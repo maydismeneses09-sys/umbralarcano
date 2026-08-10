@@ -7,6 +7,20 @@
   <link rel="stylesheet" href="./css/style.css">
 
   <style>
+    :root {
+      --cal-bg: #000;
+      --cal-panel: #080808;
+      --cal-panel-soft: #0f0d0a;
+      --cal-gold: #d8b16f;
+      --cal-gold-soft: rgba(216,177,111,.16);
+      --cal-gold-line: rgba(216,177,111,.26);
+      --cal-text: #f5f1eb;
+      --cal-muted: #d8d0c4;
+      --cal-faint: #9c9488;
+      --cal-ink: #111;
+      --cal-paper: #fffdf9;
+    }
+
     .natal-page {
       min-height: calc(100vh - 88px);
       padding: 90px 6vw 120px;
@@ -14,7 +28,9 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      background: #000;
+      background:
+        radial-gradient(circle at top, rgba(216,177,111,.08), transparent 34%),
+        #000;
     }
 
     .natal-symbol {
@@ -29,14 +45,14 @@
       font-size: clamp(3.8rem, 7vw, 6rem);
       font-weight: 500;
       line-height: 1;
-      color: #f5f1eb;
+      color: var(--cal-text);
       margin-bottom: 2rem;
     }
 
     .natal-intro {
       max-width: 860px;
       margin: 0 auto 52px;
-      color: #d8d0c4;
+      color: var(--cal-muted);
       font-size: 1.15rem;
       line-height: 1.9;
     }
@@ -80,7 +96,7 @@
       background: #050505;
       border: 1px solid rgba(216,177,111,.22);
       border-radius: 18px;
-      color: #f5f1eb;
+      color: var(--cal-text);
       font-family: "Inter", sans-serif;
       font-size: 1rem;
     }
@@ -120,7 +136,7 @@
     .field-help {
       display: block;
       margin-top: 10px;
-      color: #9c9488;
+      color: var(--cal-faint);
       font-size: .86rem;
       line-height: 1.6;
     }
@@ -131,7 +147,7 @@
       border-radius: 22px;
       background: rgba(216,177,111,.06);
       border: 1px solid rgba(216,177,111,.18);
-      color: #d8d0c4;
+      color: var(--cal-muted);
       line-height: 1.7;
       font-size: .96rem;
     }
@@ -178,82 +194,389 @@
     }
 
     .natal-result {
-      width: min(1120px, 100%);
+      width: min(1180px, 100%);
       margin: 4rem auto 0;
     }
 
-    .natal-reading-expanded {
-      max-width: 1100px;
+    .natal-report {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 80px;
-      background: #0a0a0a;
+      background:
+        radial-gradient(circle at top, rgba(216,177,111,.08), transparent 36%),
+        #080808;
       border: 1px solid rgba(216,177,111,.25);
-      border-radius: 32px;
-      text-align: center;
+      border-radius: 36px;
+      overflow: hidden;
+      text-align: left;
+      box-shadow:
+        0 30px 80px rgba(0,0,0,.46),
+        inset 0 0 80px rgba(216,177,111,.03);
     }
 
-    .natal-reading-expanded > span {
-      display: block;
-      color: #d8b16f;
+    .report-cover {
+      min-height: 760px;
+      padding: 84px 76px 70px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .report-cover::before,
+    .report-cover::after {
+      content: "";
+      position: absolute;
+      inset: 36px;
+      border: 1px solid rgba(216,177,111,.16);
+      border-radius: 30px;
+      pointer-events: none;
+    }
+
+    .report-cover::after {
+      inset: 58px;
+      border-color: rgba(216,177,111,.08);
+    }
+
+    .cover-glyphs {
+      color: rgba(216,177,111,.82);
+      font-size: 2.1rem;
+      letter-spacing: .42em;
+      margin-bottom: 32px;
+    }
+
+    .cover-kicker,
+    .report-kicker {
+      color: var(--cal-gold);
       text-transform: uppercase;
-      letter-spacing: .25em;
-      font-size: .85rem;
+      letter-spacing: .38em;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    .cover-title {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(4.2rem, 7vw, 7rem);
+      line-height: .92;
+      color: var(--cal-text);
+      font-weight: 500;
+      margin: 26px auto 22px;
+    }
+
+    .cover-subtitle {
+      max-width: 760px;
+      margin: 0 auto;
+      color: var(--cal-muted);
+      line-height: 1.9;
+      font-size: 1.03rem;
+    }
+
+    .cover-signature {
+      margin: 58px auto 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 18px 34px;
+      border: 1px solid rgba(216,177,111,.22);
+      border-radius: 999px;
+      background: rgba(216,177,111,.04);
+    }
+
+    .cover-signature .sign-symbol {
+      font-size: 2.4rem;
+      color: var(--cal-gold);
+    }
+
+    .cover-signature strong {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2.8rem;
+      line-height: 1;
+      color: var(--cal-text);
+      font-weight: 500;
+    }
+
+    .cover-grid,
+    .report-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 18px;
+      margin-top: 34px;
+    }
+
+    .data-card,
+    .visual-card,
+    .axis-card,
+    .psyche-card,
+    .knot-card,
+    .house-card,
+    .integration-card {
+      border: 1px solid rgba(216,177,111,.2);
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(216,177,111,.055), transparent),
+        rgba(0,0,0,.26);
+      padding: 24px;
+    }
+
+    .data-card {
+      min-height: 118px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .data-card small,
+    .visual-card small,
+    .axis-card small,
+    .psyche-card small,
+    .knot-card small,
+    .house-card small {
+      display: block;
+      color: var(--cal-gold);
+      text-transform: uppercase;
+      letter-spacing: .22em;
+      font-size: .68rem;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .data-card strong,
+    .visual-card strong {
+      display: block;
+      color: var(--cal-text);
+      font-size: 1.02rem;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .visual-spread {
+      padding: 72px 76px 40px;
+      border-top: 1px solid rgba(216,177,111,.14);
+    }
+
+    .spread-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
       margin-bottom: 34px;
     }
 
-    .natal-reading-expanded h2 {
+    .spread-header h2 {
       font-family: "Cormorant Garamond", serif;
-      font-size: clamp(3rem, 5vw, 5rem);
+      font-size: clamp(3rem, 4.8vw, 4.8rem);
+      line-height: 1;
       font-weight: 500;
-      color: #f5f1eb;
-      margin-bottom: 24px;
+      color: var(--cal-text);
+      margin: 12px 0 0;
     }
 
-    .natal-meta {
+    .report-seal {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1px solid rgba(216,177,111,.35);
+      color: var(--cal-gold);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 24px;
-      margin: 52px 0 60px;
+      place-items: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 3rem;
+      background:
+        radial-gradient(circle, rgba(216,177,111,.12), transparent 64%),
+        rgba(216,177,111,.03);
+      box-shadow: inset 0 0 40px rgba(216,177,111,.07);
     }
 
-    .natal-meta div {
-      padding: 24px;
-      background: #050505;
-      border: 1px solid rgba(216,177,111,.18);
-      border-radius: 22px;
-      text-align: center;
+    .visual-card {
+      min-height: 150px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .natal-meta small {
+    .visual-card .glyph {
       display: block;
-      color: #d8b16f;
-      text-transform: uppercase;
-      letter-spacing: .15em;
-      font-size: .75rem;
-      margin-bottom: 14px;
+      font-size: 2.2rem;
+      color: rgba(216,177,111,.7);
+      margin-bottom: 18px;
+      min-height: 42px;
     }
 
-    .natal-meta strong {
-      display: block;
-      color: #f5f1eb;
-      font-size: 1.08rem;
-      line-height: 1.4;
+    .visual-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 1px solid rgba(216,177,111,.12);
+    }
+
+    .module-title {
+      margin: 58px 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .module-title::before {
+      content: "✦";
+      color: var(--cal-gold);
+      font-size: 1.2rem;
+    }
+
+    .module-title h3 {
+      font-family: "Cormorant Garamond", serif;
+      color: var(--cal-text);
+      font-size: 2.35rem;
+      line-height: 1;
+      margin: 0;
       font-weight: 500;
     }
 
-    .interpretation-output {
-      max-width: 850px;
-      margin: 0 auto;
-      color: #d8d0c4;
-      line-height: 1.9;
-      font-size: 1.08rem;
-      text-align: left;
-      white-space: pre-wrap;
+    .axis-grid,
+    .psyche-grid,
+    .knot-grid,
+    .house-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
     }
 
-    .interpretation-output strong,
-    .interpretation-output b {
-      color: #f5f1eb;
+    .axis-card h4,
+    .psyche-card h4,
+    .knot-card h4,
+    .house-card h4 {
+      color: var(--cal-text);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin: 0 0 12px;
+    }
+
+    .axis-card p,
+    .psyche-card p,
+    .knot-card p,
+    .house-card p {
+      color: var(--cal-muted);
+      line-height: 1.75;
+      font-size: .96rem;
+      margin: 0;
+    }
+
+    .psyche-card {
+      background:
+        radial-gradient(circle at top left, rgba(216,177,111,.09), transparent 42%),
+        rgba(0,0,0,.24);
+    }
+
+    .knot-card {
+      grid-column: span 1;
+    }
+
+    .report-body {
+      padding: 28px 76px 82px;
+    }
+
+    .reading-section {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 28px;
+      padding: 34px 0;
+      border-top: 1px solid rgba(216,177,111,.14);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .reading-section:first-child {
+      border-top: none;
+    }
+
+    .section-number {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(216,177,111,.34);
+      color: var(--cal-gold);
+      display: grid;
+      place-items: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.45rem;
+      background: rgba(216,177,111,.035);
+    }
+
+    .section-content h3 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.1rem, 3vw, 3rem);
+      line-height: 1;
+      color: var(--cal-text);
+      margin: 0 0 24px;
+      font-weight: 500;
+    }
+
+    .section-body {
+      color: var(--cal-muted);
+      line-height: 1.9;
+      font-size: 1.04rem;
+    }
+
+    .section-body p {
+      margin: 0 0 22px;
+    }
+
+    .section-body strong {
+      color: var(--cal-text);
+      font-weight: 650;
+    }
+
+    .section-body ul {
+      margin: 0 0 22px;
+      padding-left: 22px;
+    }
+
+    .section-body li {
+      margin-bottom: 12px;
+    }
+
+    .special-section {
+      background:
+        linear-gradient(90deg, rgba(216,177,111,.06), transparent),
+        transparent;
+      margin-left: -22px;
+      margin-right: -22px;
+      padding-left: 22px;
+      padding-right: 22px;
+      border-radius: 26px;
+    }
+
+    .integration-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .integration-card {
+      position: relative;
+      padding-left: 78px;
+    }
+
+    .integration-card .integration-number {
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(216,177,111,.32);
+      color: var(--cal-gold);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.2rem;
+    }
+
+    .integration-card p {
+      margin: 0;
     }
 
     .paid-box {
@@ -271,12 +594,13 @@
     .paid-box h3 {
       font-family: "Cormorant Garamond", serif;
       font-size: 2.8rem;
-      color: #f5f1eb;
+      color: var(--cal-text);
       margin-bottom: 18px;
+      font-weight: 500;
     }
 
     .paid-box p {
-      color: #d8d0c4;
+      color: var(--cal-muted);
       line-height: 1.8;
       max-width: 700px;
       margin: 0 auto 22px;
@@ -300,18 +624,35 @@
       margin: 56px auto 0;
       padding-top: 36px;
       border-top: 1px solid rgba(216,177,111,.16);
-      color: #9c9488;
+      color: var(--cal-faint);
       font-size: .92rem;
       line-height: 1.7;
       text-align: center;
     }
 
     .print-note {
-      color: #9c9488;
+      color: var(--cal-faint);
       font-size: .92rem;
       line-height: 1.7;
       margin-top: 22px;
       text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .axis-grid,
+      .psyche-grid,
+      .knot-grid,
+      .house-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .spread-header {
+        grid-template-columns: 1fr;
+      }
+
+      .report-seal {
+        margin: 0 auto;
+      }
     }
 
     @media (max-width: 768px) {
@@ -325,9 +666,15 @@
       }
 
       .natal-box,
-      .natal-reading-expanded,
       .paid-box {
         padding: 32px;
+      }
+
+      .report-cover,
+      .visual-spread,
+      .report-body {
+        padding-left: 28px;
+        padding-right: 28px;
       }
 
       .natal-actions .btn {
@@ -335,12 +682,24 @@
         min-width: unset;
       }
 
-      .natal-meta {
+      .reading-section {
         grid-template-columns: 1fr;
+        gap: 16px;
       }
     }
 
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html,
       body {
         background: #fff !important;
         color: #111 !important;
@@ -352,7 +711,11 @@
       .natal-status,
       .natal-disclaimer,
       .print-note,
-      .no-print {
+      .no-print,
+      .natal-page > .natal-symbol,
+      .natal-page > .section-kicker,
+      .natal-page > h1,
+      .natal-page > .natal-intro {
         display: none !important;
       }
 
@@ -366,33 +729,115 @@
         margin: 0 !important;
       }
 
-      .natal-reading-expanded {
+      .natal-report {
+        max-width: none !important;
         border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
         background: #fff !important;
         color: #111 !important;
-        padding: 20px !important;
+        overflow: visible !important;
       }
 
-      .natal-reading-expanded h2,
-      .natal-reading-expanded strong,
-      .interpretation-output strong {
-        color: #111 !important;
-      }
-
-      .natal-reading-expanded > span,
-      .natal-meta small {
-        color: #7a5a22 !important;
-      }
-
-      .interpretation-output,
-      .natal-meta strong {
-        color: #111 !important;
-      }
-
-      .natal-meta div {
+      .report-cover {
+        min-height: auto !important;
+        padding: 16mm 8mm 12mm !important;
+        page-break-after: always;
+        break-after: page;
         background: #fff !important;
-        border: 1px solid #ddd !important;
+      }
+
+      .report-cover::before,
+      .report-cover::after {
+        inset: 4mm !important;
+        border-color: #e4d8c5 !important;
+      }
+
+      .cover-glyphs,
+      .cover-kicker,
+      .report-kicker,
+      .data-card small,
+      .visual-card small,
+      .axis-card small,
+      .psyche-card small,
+      .knot-card small,
+      .house-card small,
+      .module-title::before,
+      .visual-card .glyph,
+      .section-number,
+      .report-seal {
+        color: #8a6427 !important;
+      }
+
+      .cover-title,
+      .cover-signature strong,
+      .spread-header h2,
+      .module-title h3,
+      .section-content h3,
+      .data-card strong,
+      .visual-card strong,
+      .axis-card h4,
+      .psyche-card h4,
+      .knot-card h4,
+      .house-card h4,
+      .section-body strong {
+        color: #111 !important;
+      }
+
+      .cover-subtitle,
+      .axis-card p,
+      .psyche-card p,
+      .knot-card p,
+      .house-card p,
+      .section-body {
+        color: #222 !important;
+      }
+
+      .cover-signature,
+      .data-card,
+      .visual-card,
+      .axis-card,
+      .psyche-card,
+      .knot-card,
+      .house-card,
+      .integration-card {
+        background: #fff !important;
+        border-color: #e0d7c8 !important;
+      }
+
+      .visual-spread {
+        padding: 10mm 4mm 4mm !important;
+        background: #fff !important;
+        border-top: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .report-body {
+        padding: 4mm !important;
+      }
+
+      .reading-section {
+        grid-template-columns: 16mm 1fr !important;
+        gap: 6mm !important;
+        padding: 9mm 0 !important;
+        border-top: 1px solid #e4d8c5 !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .section-number {
+        border-color: #d5c4a9 !important;
+        background: #fff !important;
+      }
+
+      .special-section {
+        background: #fffaf1 !important;
+      }
+
+      .integration-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
   </style>
@@ -829,20 +1274,46 @@
 
   function renderNatalReading(data, options) {
     const natal = data.natal || {};
+    const visual = data.visual || {};
     const texto = data?.interpretacion?.texto || "No se recibió interpretación.";
     const isPaid = Boolean(options && options.isPaid);
+    const reportTitle = isPaid ? "Mapa Astral Profundo" : "Mapa Natal Básico";
+    const signSymbol = natal.simbolo || "☉";
+    const signName = natal.signo_solar || "Mapa natal";
 
     natalResult.innerHTML = `
-      <article id="natalPrintable" class="natal-reading-expanded">
-        <span>${isPaid ? "Mapa Astral Profundo" : "Mapa natal básico"}</span>
+      <article id="natalPrintable" class="natal-report">
 
-        <h2>${escapeHtml(natal.simbolo || "☉")} ${escapeHtml(natal.signo_solar || "Mapa natal")}</h2>
+        <section class="report-cover">
+          <div class="cover-glyphs">☉ ✦ ☾ ✦ ♀</div>
+          <div class="cover-kicker">Carta Natal</div>
 
-        <div class="natal-meta">
-          ${renderMetaItems(natal)}
-        </div>
+          <h2 class="cover-title">${escapeHtml(reportTitle)}</h2>
 
-        <div class="interpretation-output">${formatInterpretation(texto)}</div>
+          <p class="cover-subtitle">
+            Lectura simbólica de identidad, vínculos, sombra, fortalezas, vocación,
+            propósito y ciclo actual a partir de tus datos de nacimiento.
+          </p>
+
+          <div class="cover-signature">
+            <span class="sign-symbol">${escapeHtml(signSymbol)}</span>
+            <strong>${escapeHtml(signName)}</strong>
+          </div>
+
+          <div class="cover-grid">
+            ${renderCoverDataCards(natal)}
+          </div>
+        </section>
+
+        ${
+          isPaid
+            ? renderVisualSpread(data)
+            : ""
+        }
+
+        <section class="report-body">
+          ${formatInterpretation(texto)}
+        </section>
 
         ${
           isPaid
@@ -854,7 +1325,8 @@
               </div>
 
               <p class="print-note no-print">
-                Se abrirá la ventana de impresión. Elige “Guardar como PDF”.
+                En la ventana de impresión, elige “Guardar como PDF”. Para que no salgan fecha, URL o numeración,
+                desactiva “Encabezados y pies de página” en las opciones de impresión.
               </p>
             `
             : `
@@ -863,7 +1335,8 @@
 
                 <p>
                   El mapa básico muestra la puerta de entrada. El Mapa Astral Profundo amplía
-                  la lectura hacia misión, propósito, amor, karma, vocación, ciclo actual y dirección de vida.
+                  la lectura hacia misión, propósito, amor, karma simbólico, vocación, sombra,
+                  fortalezas internas, arquetipos y ciclo actual.
                 </p>
 
                 <span class="price-pill">Pago único · USD 19.99</span>
@@ -882,38 +1355,381 @@
     natalResult.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function renderMetaItems(natal) {
+  function renderCoverDataCards(natal) {
     const items = [
       ["Nombre", natal.nombre || "Consultante"],
       ["Fecha", formatDate(natal.fecha_nacimiento)],
       ["Hora", natal.hora_nacimiento || "No indicada"],
       ["Lugar", natal.lugar_nacimiento || "No indicado"],
-
-      ["Signo solar", natal.signo_solar || "No registrado"],
+      ["Sol", natal.signo_solar || "No registrado"],
       ["Luna", natal.luna || ""],
       ["Ascendente", natal.ascendente || ""],
-
-      ["Elemento solar", natal.elemento || "No registrado"],
-      ["Elemento dominante", natal.elemento_dominante || ""],
-      ["Modalidad dominante", natal.modalidad_dominante || ""],
-
-      ["Regente solar", natal.regente || ""],
-      ["Polaridad", natal.polaridad || ""],
-      ["Casa natural solar", natal.casa_natural || ""],
-
-      ["Número de vida", natal.numero_vida ? String(natal.numero_vida) : ""],
-      ["Año personal", natal.numero_anio_personal ? String(natal.numero_anio_personal) : ""]
+      ["Elemento", natal.elemento_dominante || natal.elemento || ""],
+      ["Modalidad", natal.modalidad_dominante || ""],
+      ["Número de vida", natal.numero_vida ? String(natal.numero_vida) : ""]
     ];
 
     return items
       .filter(([, value]) => Boolean(value))
       .map(([label, value]) => `
-        <div>
+        <div class="data-card">
           <small>${escapeHtml(label)}</small>
           <strong>${escapeHtml(value)}</strong>
         </div>
       `)
       .join("");
+  }
+
+  function renderVisualSpread(data) {
+    const natal = data.natal || {};
+    const visual = data.visual || {};
+    const cards = Array.isArray(visual.cards) && visual.cards.length
+      ? visual.cards
+      : buildFallbackVisualCards(natal);
+
+    const psychology = visual.psychology || {};
+    const axes = Array.isArray(visual.axes) ? visual.axes : [];
+    const knots = Array.isArray(visual.aspect_knots) ? visual.aspect_knots : [];
+    const houses = Array.isArray(visual.key_houses) ? visual.key_houses : [];
+
+    return `
+      <section class="visual-spread">
+        <div class="spread-header">
+          <div>
+            <div class="report-kicker">Mapa visual</div>
+            <h2>Arquitectura simbólica</h2>
+          </div>
+
+          <div class="report-seal">${escapeHtml(natal.simbolo || "☉")}</div>
+        </div>
+
+        <div class="report-card-grid">
+          ${cards.map((card) => `
+            <div class="visual-card">
+              <span class="glyph">${escapeHtml(card.glyph || "✦")}</span>
+              <small>${escapeHtml(card.label || "")}</small>
+              <strong>${escapeHtml(card.value || "")}</strong>
+            </div>
+          `).join("")}
+        </div>
+
+        ${renderPsychologyPanel(psychology)}
+        ${renderAxesPanel(axes)}
+        ${renderKnotsPanel(knots)}
+        ${renderHousesPanel(houses)}
+      </section>
+    `;
+  }
+
+  function buildFallbackVisualCards(natal) {
+    return [
+      { label: "Sol", value: natal.signo_solar || "No registrado", glyph: "☉" },
+      { label: "Luna", value: natal.luna || "No calculada", glyph: "☾" },
+      { label: "Ascendente", value: natal.ascendente || "No calculado", glyph: "ASC" },
+      { label: "Elemento dominante", value: natal.elemento_dominante || natal.elemento || "No registrado", glyph: "◆" },
+      { label: "Modalidad", value: natal.modalidad_dominante || "No registrada", glyph: "◇" },
+      { label: "Número de vida", value: natal.numero_vida ? String(natal.numero_vida) : "No registrado", glyph: "✦" }
+    ];
+  }
+
+  function renderPsychologyPanel(psychology) {
+    if (!psychology || Object.keys(psychology).length === 0) {
+      return "";
+    }
+
+    const items = [
+      ["Persona / máscara", psychology.persona],
+      ["Sombra simbólica", psychology.shadow],
+      ["Fortaleza interna", psychology.strength],
+      ["Integración", psychology.integration]
+    ].filter(([, value]) => Boolean(value));
+
+    if (!items.length) {
+      return "";
+    }
+
+    return `
+      <div class="module-title">
+        <h3>Mapa psicológico simbólico</h3>
+      </div>
+
+      <div class="psyche-grid">
+        ${items.map(([label, value]) => `
+          <div class="psyche-card">
+            <small>${escapeHtml(label)}</small>
+            <p>${escapeHtml(value)}</p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderAxesPanel(axes) {
+    if (!axes.length) {
+      return "";
+    }
+
+    return `
+      <div class="module-title">
+        <h3>Ejes centrales</h3>
+      </div>
+
+      <div class="axis-grid">
+        ${axes.map((axis) => `
+          <div class="axis-card">
+            <small>${escapeHtml(axis.short || "Eje")}</small>
+            <h4>${escapeHtml(axis.title || "")}</h4>
+            <p>${escapeHtml(axis.summary || "")}</p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderKnotsPanel(knots) {
+    if (!knots.length) {
+      return "";
+    }
+
+    return `
+      <div class="module-title">
+        <h3>Complejos simbólicos</h3>
+      </div>
+
+      <div class="knot-grid">
+        ${knots.map((knot) => `
+          <div class="knot-card">
+            <small>${escapeHtml((knot.aspects || []).join(" · ") || "Aspectos integrados")}</small>
+            <h4>${escapeHtml(knot.title || "")}</h4>
+            <p>${escapeHtml(knot.focus || "")}</p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderHousesPanel(houses) {
+    if (!houses.length) {
+      return "";
+    }
+
+    return `
+      <div class="module-title">
+        <h3>Casas clave</h3>
+      </div>
+
+      <div class="house-grid">
+        ${houses.map((house) => `
+          <div class="house-card">
+            <small>Casa ${escapeHtml(house.house || "")}</small>
+            <h4>${escapeHtml(house.sign || "")} ${escapeHtml(house.symbol || "")}</h4>
+            <p>${escapeHtml(house.meaning || "")}</p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function formatInterpretation(text) {
+    const sections = parseInterpretationSections(text);
+
+    if (!sections.length) {
+      return `
+        <section class="reading-section">
+          <div class="section-number">01</div>
+          <div class="section-content">
+            <h3>Lectura</h3>
+            <div class="section-body">${formatBody(text)}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    return sections.map((section, index) => {
+      const number = String(index + 1).padStart(2, "0");
+      const sectionClass = getSectionClass(section.title);
+
+      return `
+        <section class="reading-section ${sectionClass}">
+          <div class="section-number">${number}</div>
+          <div class="section-content">
+            <h3>${escapeHtml(cleanSectionTitle(section.title))}</h3>
+            <div class="section-body">${formatBody(section.body, section.title)}</div>
+          </div>
+        </section>
+      `;
+    }).join("");
+  }
+
+  function parseInterpretationSections(text) {
+    const normalized = String(text || "")
+      .replace(/\r\n/g, "\n")
+      .trim();
+
+    if (!normalized) {
+      return [];
+    }
+
+    const lines = normalized.split("\n");
+    const sections = [];
+    let current = null;
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const title = extractMainTitle(trimmed);
+
+      if (title) {
+        if (current) {
+          sections.push(current);
+        }
+
+        current = {
+          title,
+          body: ""
+        };
+
+        continue;
+      }
+
+      if (!current) {
+        current = {
+          title: "Lectura inicial",
+          body: ""
+        };
+      }
+
+      current.body += `${line}\n`;
+    }
+
+    if (current) {
+      sections.push(current);
+    }
+
+    return sections
+      .map((section) => ({
+        title: section.title.trim(),
+        body: section.body.trim()
+      }))
+      .filter((section) => section.title || section.body);
+  }
+
+  function extractMainTitle(line) {
+    if (!line) {
+      return "";
+    }
+
+    const boldMatch = line.match(/^\*\*(.+?)\*\*$/);
+    const rawTitle = boldMatch ? boldMatch[1].trim() : line.trim();
+
+    const allowedUnnumbered = [
+      "Síntesis inicial del mapa",
+      "Pregunta guía de la lectura",
+      "Lectura inicial"
+    ];
+
+    if (/^\d{1,2}\.\s+/.test(rawTitle)) {
+      return rawTitle;
+    }
+
+    if (allowedUnnumbered.includes(rawTitle)) {
+      return rawTitle;
+    }
+
+    return "";
+  }
+
+  function cleanSectionTitle(title) {
+    return String(title || "").replace(/^\d{1,2}\.\s+/, "").trim();
+  }
+
+  function getSectionClass(title) {
+    const lower = String(title || "").toLowerCase();
+
+    if (
+      lower.includes("sombra") ||
+      lower.includes("persona") ||
+      lower.includes("máscara") ||
+      lower.includes("fortalezas") ||
+      lower.includes("complejos") ||
+      lower.includes("integración") ||
+      lower.includes("amor") ||
+      lower.includes("propósito")
+    ) {
+      return "special-section";
+    }
+
+    return "";
+  }
+
+  function formatBody(body, title) {
+    const clean = String(body || "").trim();
+
+    if (!clean) {
+      return "";
+    }
+
+    const blocks = clean
+      .split(/\n{2,}/)
+      .map((block) => block.trim())
+      .filter(Boolean);
+
+    const isIntegration = String(title || "").toLowerCase().includes("integración");
+
+    if (isIntegration) {
+      const integrationBlocks = blocks.filter((block) => /^\d+\.\s+/.test(block));
+
+      if (integrationBlocks.length) {
+        return `
+          <div class="integration-list">
+            ${integrationBlocks.map((block) => formatIntegrationCard(block)).join("")}
+          </div>
+          ${blocks
+            .filter((block) => !/^\d+\.\s+/.test(block))
+            .map((block) => `<p>${formatInline(block).replace(/\n/g, "<br>")}</p>`)
+            .join("")}
+        `;
+      }
+    }
+
+    return blocks.map((block) => {
+      if (/^[-•]\s+/m.test(block)) {
+        const items = block
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean)
+          .map((item) => item.replace(/^[-•]\s+/, ""));
+
+        return `
+          <ul>
+            ${items.map((item) => `<li>${formatInline(item)}</li>`).join("")}
+          </ul>
+        `;
+      }
+
+      if (/^\d+\.\s+/.test(block)) {
+        return formatIntegrationCard(block);
+      }
+
+      return `<p>${formatInline(block).replace(/\n/g, "<br>")}</p>`;
+    }).join("");
+  }
+
+  function formatIntegrationCard(block) {
+    const match = String(block).match(/^(\d+)\.\s+([\s\S]*)$/);
+    const number = match ? match[1] : "•";
+    const content = match ? match[2] : block;
+
+    return `
+      <div class="integration-card">
+        <span class="integration-number">${escapeHtml(number)}</span>
+        <p>${formatInline(content).replace(/\n/g, "<br>")}</p>
+      </div>
+    `;
+  }
+
+  function formatInline(value) {
+    return escapeHtml(value)
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   }
 
   function downloadNatalPdf() {
@@ -980,7 +1796,12 @@
     let sessionId = localStorage.getItem(key);
 
     if (!sessionId) {
-      sessionId = crypto.randomUUID();
+      if (crypto && typeof crypto.randomUUID === "function") {
+        sessionId = crypto.randomUUID();
+      } else {
+        sessionId = `calumira-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
       localStorage.setItem(key, sessionId);
     }
 
@@ -1008,12 +1829,6 @@
       month: "long",
       day: "numeric"
     });
-  }
-
-  function formatInterpretation(text) {
-    return escapeHtml(text)
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\n/g, "<br>");
   }
 
   function escapeHtml(value) {
