@@ -14,7 +14,6 @@ const CONFIG = {
     process.env.SUPABASE_SERVICE_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_ANON_KEY,
-
   groqApiKey: process.env.GROQ_API_KEY,
   groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
 };
@@ -22,26 +21,15 @@ const CONFIG = {
 const PRODUCTO_NATAL = "analisis_natal_profundo";
 
 const ZODIAC_ORDER = [
-  "Aries",
-  "Tauro",
-  "Géminis",
-  "Cáncer",
-  "Leo",
-  "Virgo",
-  "Libra",
-  "Escorpio",
-  "Sagitario",
-  "Capricornio",
-  "Acuario",
-  "Piscis",
+  "Aries", "Tauro", "Géminis", "Cáncer", "Leo", "Virgo",
+  "Libra", "Escorpio", "Sagitario", "Capricornio", "Acuario", "Piscis",
 ];
 
 const BLOCKS = [
   {
-    id: "bloque_1_identidad",
-    title: "Bloque 1 · Arquitectura de identidad",
-    maxTokens: 2500,
-    retryTokens: 1800,
+    id: "identidad",
+    maxTokens: 2400,
+    retryTokens: 1700,
     sections: [
       "1. Núcleo visible e identidad profunda",
       "2. Contradicciones internas principales",
@@ -50,13 +38,12 @@ const BLOCKS = [
       "5. Lo que esta carta viene a desarrollar",
     ],
     instruction:
-      "Integra Sol, Luna, Ascendente, elemento dominante y modalidad dominante como una arquitectura simbólica. No expliques cada símbolo como glosario. Traduce la combinación en decisiones, vínculos, poder personal, necesidad emocional y forma de sostener presencia. No uses 'Al entrar en tu mapa', 'En resumen', 'sugiere que tienes una capacidad' ni 'profunda conexión'.",
+      "Integra Sol, Luna, Ascendente, elemento dominante y modalidad dominante. No expliques símbolos como glosario. Traduce la combinación en identidad, decisiones, vínculos, poder personal, necesidad emocional y presencia. Evita frases de plantilla.",
   },
   {
-    id: "bloque_2_mecanica_astral",
-    title: "Bloque 2 · Mecánica astral aplicada",
-    maxTokens: 2900,
-    retryTokens: 2000,
+    id: "mecanica_astral",
+    maxTokens: 2800,
+    retryTokens: 1900,
     sections: [
       "6. Mente, palabra y estrategia",
       "7. Amor, deseo y valor propio",
@@ -67,13 +54,12 @@ const BLOCKS = [
       "12. Elemento y modalidad dominantes",
     ],
     instruction:
-      "Usa Mercurio, Venus, Marte, Júpiter, Saturno, casas derivadas, casas I/IV/VII/X y aspectos por orbe. Cada aspecto debe explicarse en tres capas: cómo se siente, qué patrón activa y cómo se usa con conciencia. No repitas 'esto sugiere'. No uses 'bienestar', 'hábitos saludables' ni 'equilibrio trabajo-vida' como salida genérica.",
+      "Usa Mercurio, Venus, Marte, Júpiter, Saturno, casas derivadas, casas I/IV/VII/X y aspectos por orbe. Explica cómo se siente cada dinámica, qué patrón activa y cómo se usa con conciencia. No hagas lista seca.",
   },
   {
-    id: "bloque_3_valor_calumira",
-    title: "Bloque 3 · Integración Calumira",
+    id: "integracion_vital",
     maxTokens: 3000,
-    retryTokens: 2200,
+    retryTokens: 2100,
     sections: [
       "13. Misión personal y propósito",
       "14. Amor y vínculos",
@@ -81,10 +67,10 @@ const BLOCKS = [
       "16. Karma simbólico y patrones repetitivos",
       "17. Ciclo actual",
       "18. Mapa de acción personal",
-      "19. Cierre Calumira",
+      "19. Cierre del mapa",
     ],
     instruction:
-      "Responde el enfoque de la persona. En 'Mapa de acción personal', crea 7 acciones específicas conectadas a la carta, cada una con decisión, práctica concreta y señal de avance. No menciones salud, terapia, diagnóstico, riqueza, promesas, futuro brillante, prosperidad feliz ni consejos genéricos. El cierre debe sonar como Calumira: sobrio, memorable, directo y útil.",
+      "Responde el enfoque de la persona. En Mapa de acción personal, crea 7 acciones específicas conectadas a la carta, cada una con decisión, práctica concreta y señal de avance. No prometas resultados ni uses consejos genéricos.",
   },
 ];
 
@@ -119,7 +105,61 @@ const FORBIDDEN_REPLACEMENTS = [
   [/conexión profunda/gi, "vínculo real"],
   [/conectar con los demás/gi, "vincularte desde presencia"],
   [/persona muy especial/gi, "persona con una configuración particular"],
+  [/\*\*Brújula Calumira del mapa\*\*/gi, "**Síntesis inicial del mapa**"],
+  [/Brújula Calumira del mapa/gi, "Síntesis inicial del mapa"],
+  [/Diferencial Calumira/gi, "Lectura integrada"],
+  [/Clave Calumira:/gi, "Clave de lectura:"],
+  [/Capa de valor Calumira/gi, "Síntesis interna del mapa"],
+  [/CAPA DE VALOR CALUMIRA/gi, "SÍNTESIS INTERNA DEL MAPA"],
+  [/lo que vuelve único este informe frente a una carta natal automática/gi, "la síntesis central del mapa"],
+  [/Esta sección resume lo que vuelve único este informe frente a una carta natal automática: no solo enumera posiciones; ordena el mapa en ejes de decisión, tensiones prioritarias y señales prácticas\./gi, ""],
+  [/Cierre Calumira/gi, "Cierre del mapa"],
 ];
+
+const SIGN_INFO = {
+  Aries: ["Marte", "Yang / activa", "Casa I: identidad, impulso, inicio", "Tu energía busca iniciar, decidir y abrir camino. Hay impulso, valentía y necesidad de actuar con dirección."],
+  Tauro: ["Venus", "Yin / receptiva", "Casa II: valor propio, recursos, cuerpo y seguridad", "Tu energía busca construir estabilidad, seguridad y valor propio. Hay capacidad de sostener procesos y volver real lo que deseas."],
+  Géminis: ["Mercurio", "Yang / activa", "Casa III: mente, palabra, aprendizaje y entorno cercano", "Tu energía busca comprender, comunicar y conectar ideas. Hay curiosidad, agilidad mental y necesidad de movimiento."],
+  Cáncer: ["Luna", "Yin / receptiva", "Casa IV: raíces, hogar, memoria emocional y pertenencia", "Tu energía busca cuidar, sentir y proteger lo importante. Hay memoria emocional, sensibilidad y profundidad vincular."],
+  Leo: ["Sol", "Yang / activa", "Casa V: creatividad, brillo, expresión y deseo vital", "Tu energía busca crear, expresar y liderar desde el corazón. Hay brillo, presencia y necesidad de autenticidad."],
+  Virgo: ["Mercurio", "Yin / receptiva", "Casa VI: método, salud cotidiana, oficio, servicio y mejora", "Tu energía busca ordenar, mejorar y volver útil lo complejo. Hay análisis, precisión y sentido de servicio."],
+  Libra: ["Venus", "Yang / activa", "Casa VII: vínculos, acuerdos, espejo y elección", "Tu energía busca armonía, belleza y equilibrio en los vínculos. Hay sensibilidad para acuerdos, justicia y proporción."],
+  Escorpio: ["Marte y Plutón", "Yin / receptiva", "Casa VIII: intimidad, sombra, transformación, deseo y poder compartido", "Tu energía busca profundidad, transformación y verdad emocional. Hay intensidad, intuición y capacidad de renacer."],
+  Sagitario: ["Júpiter", "Yang / activa", "Casa IX: sentido, expansión, fe, viajes y conocimiento superior", "Tu energía busca expansión, sentido y libertad. Hay visión, búsqueda espiritual y necesidad de horizonte."],
+  Capricornio: ["Saturno", "Yin / receptiva", "Casa X: vocación, estructura, autoridad, logro y legado", "Tu energía busca estructura, madurez y construcción a largo plazo. Hay disciplina, enfoque y deseo de logro."],
+  Acuario: ["Saturno y Urano", "Yang / activa", "Casa XI: visión, comunidad, futuro, redes y diferencia", "Tu energía busca libertad, visión y autenticidad. Hay pensamiento propio, diferencia y orientación hacia el futuro."],
+  Piscis: ["Júpiter y Neptuno", "Yin / receptiva", "Casa XII: inconsciente, espiritualidad, cierre, compasión y mundo invisible", "Tu energía busca sensibilidad, intuición y conexión con lo invisible. Hay imaginación, empatía y mundo interno amplio."],
+};
+
+const LIFE_PATH_MEANINGS = {
+  1: "Habla de independencia, iniciativa y aprendizaje de liderazgo personal.",
+  2: "Habla de sensibilidad, cooperación y aprendizaje a través de vínculos.",
+  3: "Habla de expresión, creatividad y necesidad de comunicar lo que llevas dentro.",
+  4: "Habla de estructura, disciplina y construcción paciente de seguridad.",
+  5: "Habla de cambio, libertad y aprendizaje a través de movimiento y experiencia.",
+  6: "Habla de amor, responsabilidad, belleza y cuidado de lo importante.",
+  7: "Habla de búsqueda interior, profundidad, estudio y conexión espiritual.",
+  8: "Habla de poder personal, gestión, logro y relación con el mundo material.",
+  9: "Habla de cierre de ciclos, compasión, sabiduría y visión amplia.",
+  11: "Habla de intuición elevada, sensibilidad espiritual e inspiración.",
+  22: "Habla de construcción mayor, visión práctica y capacidad de materializar algo útil.",
+  33: "Habla de servicio, amor consciente y guía desde una energía compasiva.",
+};
+
+const PERSONAL_YEAR_MEANINGS = {
+  1: "Es una etapa de inicio, decisión y apertura de camino.",
+  2: "Es una etapa de paciencia, cooperación y ajuste emocional.",
+  3: "Es una etapa de expresión, creatividad y visibilidad.",
+  4: "Es una etapa de orden, trabajo constante y estructura.",
+  5: "Es una etapa de cambio, movimiento y libertad.",
+  6: "Es una etapa de vínculos, responsabilidades afectivas y armonía.",
+  7: "Es una etapa de introspección, estudio y búsqueda interna.",
+  8: "Es una etapa de resultados, poder personal y decisiones materiales.",
+  9: "Es una etapa de cierre, limpieza y preparación para un nuevo ciclo.",
+  11: "Es una etapa de intuición, revelación y sensibilidad amplificada.",
+  22: "Es una etapa de construcción importante y materialización.",
+  33: "Es una etapa de servicio, madurez emocional y guía.",
+};
 
 const supabase = createSupabaseClient();
 
@@ -127,9 +167,7 @@ exports.handler = async function handler(event) {
   const startedAt = Date.now();
 
   try {
-    if (event.httpMethod === "OPTIONS") {
-      return response(200, { ok: true });
-    }
+    if (event.httpMethod === "OPTIONS") return response(200, { ok: true });
 
     if (event.httpMethod !== "POST") {
       return response(405, {
@@ -143,24 +181,15 @@ exports.handler = async function handler(event) {
 
     const input = parseBody(event.body);
     const payload = normalizeInput(input);
-
     validateBirthData(payload);
 
     const profile = buildNatalProfile(payload);
 
     if (payload.tipo_lectura === "profundo") {
-      return await handleDeepReading({
-        payload,
-        profile,
-        startedAt,
-      });
+      return await handleDeepReading({ payload, profile, startedAt });
     }
 
-    return await handleBasicReading({
-      payload,
-      profile,
-      startedAt,
-    });
+    return await handleBasicReading({ payload, profile, startedAt });
   } catch (error) {
     console.error("[natal-ai-error]", error);
 
@@ -173,45 +202,25 @@ exports.handler = async function handler(event) {
 };
 
 function createSupabaseClient() {
-  if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
-    return null;
-  }
+  if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) return null;
 
   return createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
-    auth: {
-      persistSession: false,
-    },
+    auth: { persistSession: false },
   });
 }
 
 function assertEnvironment() {
-  if (!CONFIG.supabaseUrl) {
-    throw appError(500, "MISSING_SUPABASE_URL", "Falta SUPABASE_URL.");
-  }
-
-  if (!CONFIG.supabaseKey) {
-    throw appError(500, "MISSING_SUPABASE_KEY", "Falta SUPABASE_SERVICE_KEY.");
-  }
-
-  if (!supabase) {
-    throw appError(
-      500,
-      "SUPABASE_CLIENT_NOT_READY",
-      "Cliente Supabase no inicializado."
-    );
-  }
+  if (!CONFIG.supabaseUrl) throw appError(500, "MISSING_SUPABASE_URL", "Falta SUPABASE_URL.");
+  if (!CONFIG.supabaseKey) throw appError(500, "MISSING_SUPABASE_KEY", "Falta SUPABASE_SERVICE_KEY.");
+  if (!supabase) throw appError(500, "SUPABASE_CLIENT_NOT_READY", "Cliente Supabase no inicializado.");
 }
 
 function assertGroqEnvironment() {
-  if (!CONFIG.groqApiKey) {
-    throw appError(500, "MISSING_GROQ_API_KEY", "Falta GROQ_API_KEY.");
-  }
+  if (!CONFIG.groqApiKey) throw appError(500, "MISSING_GROQ_API_KEY", "Falta GROQ_API_KEY.");
 }
 
 function parseBody(rawBody) {
-  if (!rawBody) {
-    throw appError(400, "EMPTY_BODY", "El cuerpo de la solicitud está vacío.");
-  }
+  if (!rawBody) throw appError(400, "EMPTY_BODY", "El cuerpo de la solicitud está vacío.");
 
   try {
     return JSON.parse(rawBody);
@@ -221,116 +230,43 @@ function parseBody(rawBody) {
 }
 
 function normalizeInput(input) {
-  const tipoLectura = String(
-    input.tipo_lectura ||
-      input.tipoLectura ||
-      input.tipo ||
-      "basica"
-  )
+  const tipoLectura = String(input.tipo_lectura || input.tipoLectura || input.tipo || "basica")
     .trim()
     .toLowerCase();
 
-  const ciudad = cleanText(
-    input.ciudad_nacimiento ||
-      input.ciudadNacimiento ||
-      input.ciudad ||
-      ""
-  );
-
-  const pais = cleanText(
-    input.pais_nacimiento ||
-      input.paisNacimiento ||
-      input.pais ||
-      ""
-  );
-
+  const ciudad = cleanText(input.ciudad_nacimiento || input.ciudadNacimiento || input.ciudad || "");
+  const pais = cleanText(input.pais_nacimiento || input.paisNacimiento || input.pais || "");
   const lugar =
-    cleanText(
-      input.lugar_nacimiento ||
-        input.lugarNacimiento ||
-        input.lugar ||
-        input.place ||
-        ""
-    ) || [ciudad, pais].filter(Boolean).join(", ");
+    cleanText(input.lugar_nacimiento || input.lugarNacimiento || input.lugar || input.place || "") ||
+    [ciudad, pais].filter(Boolean).join(", ");
 
   return {
     nombre: cleanText(input.nombre || input.name || ""),
-    fecha_nacimiento: cleanText(
-      input.fecha_nacimiento ||
-        input.fechaNacimiento ||
-        input.fecha ||
-        input.birth_date ||
-        ""
-    ),
+    fecha_nacimiento: cleanText(input.fecha_nacimiento || input.fechaNacimiento || input.fecha || input.birth_date || ""),
     dia_nacimiento: cleanText(input.dia_nacimiento || input.diaNacimiento || ""),
     mes_nacimiento: cleanText(input.mes_nacimiento || input.mesNacimiento || ""),
     anio_nacimiento: cleanText(input.anio_nacimiento || input.anioNacimiento || ""),
-    hora_nacimiento: cleanText(
-      input.hora_nacimiento ||
-        input.horaNacimiento ||
-        input.hora ||
-        input.birth_time ||
-        ""
-    ),
+    hora_nacimiento: cleanText(input.hora_nacimiento || input.horaNacimiento || input.hora || input.birth_time || ""),
     hora_precision: cleanText(input.hora_precision || input.horaPrecision || "exacta"),
     pais_nacimiento: pais,
     ciudad_nacimiento: ciudad,
     lugar_nacimiento: lugar,
     pregunta: cleanText(input.pregunta || input.enfoque || input.question || ""),
     enfoque: cleanText(input.enfoque || input.pregunta || ""),
-    paypal_order_id: cleanText(
-      input.paypal_order_id ||
-        input.paypalOrderId ||
-        input.orderID ||
-        input.order_id ||
-        ""
-    ),
+    paypal_order_id: cleanText(input.paypal_order_id || input.paypalOrderId || input.orderID || input.order_id || ""),
     tipo_lectura: tipoLectura === "profundo" ? "profundo" : "basica",
     sesion_id: cleanText(input.sesion_id || input.session_id || ""),
   };
 }
 
 function validateBirthData(payload) {
-  if (!payload.fecha_nacimiento) {
-    throw appError(
-      400,
-      "MISSING_BIRTH_DATE",
-      "Ingresa tu fecha de nacimiento."
-    );
-  }
-
-  if (!isValidDate(payload.fecha_nacimiento)) {
-    throw appError(
-      400,
-      "INVALID_BIRTH_DATE",
-      "La fecha de nacimiento no es válida."
-    );
-  }
+  if (!payload.fecha_nacimiento) throw appError(400, "MISSING_BIRTH_DATE", "Ingresa tu fecha de nacimiento.");
+  if (!isValidDate(payload.fecha_nacimiento)) throw appError(400, "INVALID_BIRTH_DATE", "La fecha de nacimiento no es válida.");
 
   if (payload.tipo_lectura === "profundo") {
-    if (!payload.hora_nacimiento) {
-      throw appError(
-        400,
-        "MISSING_BIRTH_TIME",
-        "Para el Mapa Astral Profundo ingresa tu hora de nacimiento."
-      );
-    }
-
-    if (!payload.ciudad_nacimiento || !payload.pais_nacimiento) {
-      throw appError(
-        400,
-        "MISSING_BIRTH_PLACE",
-        "Para el Mapa Astral Profundo ingresa ciudad y país de nacimiento."
-      );
-    }
-
-    if (!payload.paypal_order_id) {
-      throw appError(
-        400,
-        "MISSING_PAYPAL_ORDER_ID",
-        "Falta paypal_order_id para generar el análisis profundo."
-      );
-    }
+    if (!payload.hora_nacimiento) throw appError(400, "MISSING_BIRTH_TIME", "Para el Mapa Astral Profundo ingresa tu hora de nacimiento.");
+    if (!payload.ciudad_nacimiento || !payload.pais_nacimiento) throw appError(400, "MISSING_BIRTH_PLACE", "Para el Mapa Astral Profundo ingresa ciudad y país de nacimiento.");
+    if (!payload.paypal_order_id) throw appError(400, "MISSING_PAYPAL_ORDER_ID", "Falta paypal_order_id para generar el análisis profundo.");
   }
 }
 
@@ -349,9 +285,8 @@ async function handleBasicReading({ payload, profile, startedAt }) {
   const interpretacion = await saveNatalInterpretation({
     consultaId: consulta.id,
     proveedorIa: "local",
-    modelo: "calumira_natal_basico_v5",
-    prompt:
-      "Mapa natal básico generado con reglas simbólicas locales, tono Calumira y respuesta al enfoque del consultante.",
+    modelo: "calumira_natal_basico_v6",
+    prompt: "Mapa natal básico generado con reglas simbólicas locales y respuesta al enfoque del consultante.",
     respuesta: texto,
     tokens: null,
     duracionMs: Date.now() - startedAt,
@@ -366,7 +301,7 @@ async function handleBasicReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_basic_generated_v5",
+    etapa: "natal_basic_generated_v6",
     consulta_id: consulta.id,
     tipo_lectura: "basica",
     natal: publicNatalProfile(profile, null),
@@ -384,11 +319,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   const pago = await validateNatalPayment(payload.paypal_order_id);
   const astralChart = await calculateAstralChart(payload);
-  const aiResult = await generateDeepReadingByBlocks({
-    payload,
-    profile,
-    astralChart,
-  });
+  const aiResult = await generateDeepReadingByBlocks({ payload, profile, astralChart });
 
   const consulta = await saveNatalConsulta({
     payload,
@@ -415,7 +346,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       pregunta: payload.pregunta || null,
       formato: "pantalla_pdf",
       motor_astrologico: "natal-chart-v1",
-      prompt_version: "calumira_mapa_astral_profundo_v7_estable_valor",
+      prompt_version: "calumira_mapa_astral_profundo_v8_cliente_limpio",
       signo_solar: astralChart?.planets?.sun?.sign || profile.signo.name,
       signo_lunar: astralChart?.planets?.moon?.sign || null,
       ascendente: astralChart?.ascendant?.sign?.name || null,
@@ -423,7 +354,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
       dominante_modalidad: astralChart?.dominant?.dominant_modality || null,
       numero_vida: profile.numerologia.numeroVida,
       numero_anio_personal: profile.numerologia.anioPersonal,
-      generacion: "bloques_paralelos_con_reintento_y_respaldo_local",
+      generacion: "sintesis_cliente_mas_bloques_con_capa_interna",
       astral_chart: astralChart,
     },
   });
@@ -436,7 +367,7 @@ async function handleDeepReading({ payload, profile, startedAt }) {
 
   return response(200, {
     ok: true,
-    etapa: "natal_deep_generated_v7_stable_value_astrological",
+    etapa: "natal_deep_generated_v8_client_clean_astrological",
     consulta_id: consulta.id,
     tipo_lectura: "profundo",
     producto_id: PRODUCTO_NATAL,
@@ -498,49 +429,17 @@ async function validateNatalPayment(paypalOrderId) {
 
   if (error || !data) {
     console.error("[natal-payment-not-found]", error);
-
-    throw appError(
-      404,
-      "PAYMENT_NOT_FOUND",
-      "No se encontró el pago asociado a esta orden."
-    );
+    throw appError(404, "PAYMENT_NOT_FOUND", "No se encontró el pago asociado a esta orden.");
   }
 
-  if (data.estado !== "aprobado") {
-    throw appError(
-      402,
-      "PAYMENT_NOT_APPROVED",
-      "El pago todavía no aparece aprobado."
-    );
-  }
-
-  if (data.producto_id !== PRODUCTO_NATAL) {
-    throw appError(
-      400,
-      "INVALID_PRODUCT_PAYMENT",
-      "Este pago no corresponde al Mapa Astral Profundo."
-    );
-  }
-
-  if (data.natal_consulta_id) {
-    throw appError(
-      409,
-      "PAYMENT_ALREADY_USED",
-      "Este pago ya fue utilizado para generar un mapa astral."
-    );
-  }
+  if (data.estado !== "aprobado") throw appError(402, "PAYMENT_NOT_APPROVED", "El pago todavía no aparece aprobado.");
+  if (data.producto_id !== PRODUCTO_NATAL) throw appError(400, "INVALID_PRODUCT_PAYMENT", "Este pago no corresponde al Mapa Astral Profundo.");
+  if (data.natal_consulta_id) throw appError(409, "PAYMENT_ALREADY_USED", "Este pago ya fue utilizado para generar un mapa astral.");
 
   return data;
 }
 
-async function saveNatalConsulta({
-  payload,
-  profile,
-  astralChart,
-  tipoLectura,
-  productoId,
-  paypalOrderId,
-}) {
+async function saveNatalConsulta({ payload, profile, astralChart, tipoLectura, productoId, paypalOrderId }) {
   const sun = astralChart?.planets?.sun;
 
   const insertPayload = {
@@ -548,26 +447,20 @@ async function saveNatalConsulta({
     fecha_nacimiento: payload.fecha_nacimiento,
     hora_nacimiento: payload.hora_nacimiento || null,
     lugar_nacimiento: payload.lugar_nacimiento || null,
-
     pregunta: payload.pregunta || null,
     enfoque: payload.enfoque || null,
     tipo_lectura: tipoLectura,
-
     signo_solar: sun?.sign || profile.signo.name,
     elemento: sun?.element || profile.signo.element,
     modalidad: sun?.modality || profile.signo.modality,
     numero_vida: profile.numerologia.numeroVida,
-
     producto_id: productoId,
     paypal_order_id: paypalOrderId,
     sesion_id: payload.sesion_id || null,
-
     datos: {
       perfil: profile,
       astral_chart: astralChart || null,
-      version: astralChart
-        ? "calumira_mapa_astral_v7_estable_valor"
-        : "calumira_natal_basico_v5",
+      version: astralChart ? "calumira_mapa_astral_v8_cliente_limpio" : "calumira_natal_basico_v6",
     },
   };
 
@@ -579,27 +472,13 @@ async function saveNatalConsulta({
 
   if (error) {
     console.error("[natal-consulta-insert-error]", error);
-
-    throw appError(
-      500,
-      "NATAL_CONSULTA_INSERT_FAILED",
-      "No se pudo guardar la consulta natal."
-    );
+    throw appError(500, "NATAL_CONSULTA_INSERT_FAILED", "No se pudo guardar la consulta natal.");
   }
 
   return data;
 }
 
-async function saveNatalInterpretation({
-  consultaId,
-  proveedorIa,
-  modelo,
-  prompt,
-  respuesta,
-  tokens,
-  duracionMs,
-  metadata,
-}) {
+async function saveNatalInterpretation({ consultaId, proveedorIa, modelo, prompt, respuesta, tokens, duracionMs, metadata }) {
   const { data, error } = await supabase
     .from("natal_interpretaciones")
     .insert({
@@ -617,26 +496,14 @@ async function saveNatalInterpretation({
 
   if (error) {
     console.error("[natal-interpretacion-insert-error]", error);
-
-    throw appError(
-      500,
-      "NATAL_INTERPRETATION_INSERT_FAILED",
-      "No se pudo guardar la interpretación natal."
-    );
+    throw appError(500, "NATAL_INTERPRETATION_INSERT_FAILED", "No se pudo guardar la interpretación natal.");
   }
 
   return data;
 }
 
-async function markPaymentAsUsed({
-  paypalOrderId,
-  natalConsultaId,
-  previousMetadata,
-}) {
-  const metadata =
-    previousMetadata && typeof previousMetadata === "object"
-      ? previousMetadata
-      : {};
+async function markPaymentAsUsed({ paypalOrderId, natalConsultaId, previousMetadata }) {
+  const metadata = previousMetadata && typeof previousMetadata === "object" ? previousMetadata : {};
 
   const { error } = await supabase
     .from("pagos")
@@ -654,34 +521,17 @@ async function markPaymentAsUsed({
 
   if (error) {
     console.error("[natal-payment-update-error]", error);
-
-    throw appError(
-      500,
-      "PAYMENT_NATAL_UPDATE_FAILED",
-      "No se pudo asociar el pago al mapa astral."
-    );
+    throw appError(500, "PAYMENT_NATAL_UPDATE_FAILED", "No se pudo asociar el pago al mapa astral.");
   }
 }
 
 async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
-  const sharedContext = buildSharedAstrologyContext({
-    payload,
-    profile,
-    astralChart,
-  });
-
-  const valueLayer = buildCalumiraValueLayer({
-    payload,
-    profile,
-    astralChart,
-  });
+  const sharedContext = buildSharedAstrologyContext({ payload, profile, astralChart });
+  const internalGuide = buildInternalReadingGuide({ payload, profile, astralChart });
+  const clientOpening = buildClientOpeningLayer({ payload, profile, astralChart });
 
   const prompts = BLOCKS.map((block) =>
-    buildBlockPrompt({
-      block,
-      sharedContext,
-      valueLayer,
-    })
+    buildBlockPrompt({ block, sharedContext, internalGuide })
   );
 
   const results = await Promise.all(
@@ -697,7 +547,7 @@ async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
   );
 
   const rawText = [
-    valueLayer,
+    clientOpening,
     ...results.map((result) => result.texto),
   ].join("\n\n");
 
@@ -705,15 +555,11 @@ async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
 
   return {
     texto,
-    modelo:
-      uniqueValues(results.map((result) => result.modelo)).join(" + ") ||
-      CONFIG.groqModel,
-    tokens:
-      results.reduce((sum, result) => sum + (Number(result.tokens) || 0), 0) ||
-      null,
+    modelo: uniqueValues(results.map((result) => result.modelo)).join(" + ") || CONFIG.groqModel,
+    tokens: results.reduce((sum, result) => sum + (Number(result.tokens) || 0), 0) || null,
     prompt: [
-      "CAPA DE VALOR LOCAL CALUMIRA:",
-      valueLayer,
+      "GUÍA INTERNA DE LECTURA — NO VISIBLE AL CLIENTE:",
+      internalGuide,
       "\n--- PROMPTS DE BLOQUES ---\n",
       prompts.join("\n\n--- BLOQUE SIGUIENTE ---\n\n"),
     ].join("\n\n"),
@@ -723,32 +569,18 @@ async function generateDeepReadingByBlocks({ payload, profile, astralChart }) {
 async function generateBlockWithRetry({ block, prompt, payload, profile, astralChart }) {
   try {
     console.log(`[natal-ai] Generando ${block.id} intento 1`);
-
-    return await callGroq(prompt, {
-      maxTokens: block.maxTokens,
-      temperature: 0.43,
-    });
+    return await callGroq(prompt, { maxTokens: block.maxTokens, temperature: 0.43 });
   } catch (firstError) {
     console.error(`[natal-ai] Falló ${block.id} intento 1`, firstError);
     await wait(700);
 
     try {
       console.log(`[natal-ai] Generando ${block.id} intento 2`);
-
-      return await callGroq(prompt, {
-        maxTokens: block.retryTokens || 1800,
-        temperature: 0.36,
-      });
+      return await callGroq(prompt, { maxTokens: block.retryTokens || 1800, temperature: 0.36 });
     } catch (secondError) {
       console.error(`[natal-ai] Falló ${block.id} intento 2`, secondError);
-
       return {
-        texto: buildLocalFallbackBlock({
-          block,
-          payload,
-          profile,
-          astralChart,
-        }),
+        texto: buildLocalFallbackBlock({ block, payload, profile, astralChart }),
         modelo: `${CONFIG.groqModel}_fallback_local`,
         tokens: 0,
       };
@@ -757,42 +589,31 @@ async function generateBlockWithRetry({ block, prompt, payload, profile, astralC
 }
 
 async function callGroq(prompt, options = {}) {
-  const groqResponse = await fetch(
-    "https://api.groq.com/openai/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${CONFIG.groqApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: CONFIG.groqModel,
-        temperature: options.temperature ?? 0.43,
-        max_tokens: options.maxTokens || 2600,
-        messages: [
-          {
-            role: "system",
-            content:
-              "Eres el motor astrológico profesional de Calumira. Interpretas cartas natales a partir de datos astrológicos calculados: Sol, Luna, Ascendente, planetas, casas por signo completo, aspectos mayores, elementos dominantes y modalidades dominantes. Escribes en español con tono profundo, elegante, sobrio, directo y útil. No haces horóscopos genéricos. No usas frases de relleno. No inventas datos. No afirmas destino absoluto. No prometes matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables. No das asesoría médica, legal, financiera ni psicológica. No mencionas IA, sistemas internos, Groq, Supabase, bases de datos ni PayPal.",
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-      }),
-    }
-  );
+  const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${CONFIG.groqApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: CONFIG.groqModel,
+      temperature: options.temperature ?? 0.43,
+      max_tokens: options.maxTokens || 2600,
+      messages: [
+        {
+          role: "system",
+          content:
+            "Eres un astrólogo profesional especializado en cartas natales simbólicas. Interpretas datos calculados: Sol, Luna, Ascendente, planetas, casas por signo completo, aspectos mayores, elementos dominantes y modalidades dominantes. Escribes en español con tono profundo, elegante, sobrio, directo y útil. No haces horóscopos genéricos. No usas frases de relleno. No inventas datos. No afirmas destino absoluto. No prometes matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables. No das asesoría médica, legal, financiera ni psicológica. No mencionas IA, sistemas internos, Groq, Supabase, bases de datos, PayPal ni el nombre de la marca dentro de la lectura.",
+        },
+        { role: "user", content: prompt },
+      ],
+    }),
+  });
 
   if (!groqResponse.ok) {
     const errorText = await groqResponse.text();
     console.error("[groq-natal-error]", errorText);
-
-    throw appError(
-      502,
-      "GROQ_REQUEST_FAILED",
-      "No se pudo generar el mapa astral."
-    );
+    throw appError(502, "GROQ_REQUEST_FAILED", "No se pudo generar el mapa astral.");
   }
 
   const data = await groqResponse.json();
@@ -800,12 +621,7 @@ async function callGroq(prompt, options = {}) {
 
   if (!texto) {
     console.error("[groq-natal-empty]", data);
-
-    throw appError(
-      502,
-      "GROQ_EMPTY_RESPONSE",
-      "El motor no devolvió una interpretación."
-    );
+    throw appError(502, "GROQ_EMPTY_RESPONSE", "El motor no devolvió una interpretación.");
   }
 
   return {
@@ -854,28 +670,20 @@ NUMEROLOGÍA COMPLEMENTARIA
 `.trim();
 }
 
-function buildBlockPrompt({ block, sharedContext, valueLayer }) {
+function buildBlockPrompt({ block, sharedContext, internalGuide }) {
   return `
-Genera únicamente este bloque del MAPA ASTRAL PROFUNDO CALUMIRA:
-${block.title}
+Genera únicamente este bloque del MAPA ASTRAL PROFUNDO:
+${block.id}
 
-La persona no compró un horóscopo: compró una herramienta de lectura personal.
-Este producto debe sentirse distinto a los mapas gratuitos de internet porque:
-- usa la carta calculada,
-- integra contradicciones internas,
-- traduce símbolos en decisiones reales,
-- entrega una brújula práctica,
-- responde el enfoque de la persona,
-- evita relleno espiritual o frases de autoayuda.
+La persona compró una lectura personal. No expliques el producto. No vendas la marca. No digas por qué el informe es especial. Entrégale directamente interpretación útil, concreta y profunda.
 
-Debes escribir solo las secciones indicadas para este bloque, con los números y títulos exactos.
-No incluyas introducción adicional fuera de las secciones.
+Debes escribir solo las secciones indicadas para este bloque, con los números y títulos exactos. No incluyas introducción adicional fuera de las secciones.
 
 ${sharedContext}
 
-CAPA DE VALOR CALUMIRA YA INCLUIDA EN EL INFORME
-No repitas esta capa literalmente. Úsala como guía para profundizar:
-${valueLayer}
+GUÍA INTERNA DE LECTURA
+Esta guía NO debe copiarse ni aparecer literalmente en el informe del cliente. Úsala solo como criterio silencioso para profundizar:
+${internalGuide}
 
 SECCIONES QUE DEBES GENERAR
 ${block.sections.map((section) => `- **${section}**`).join("\n")}
@@ -895,7 +703,8 @@ REGLAS DE CALIDAD
 - No afirmes destino fijo ni predicciones absolutas.
 - No prometas matrimonio, riqueza, embarazo, fechas exactas, nombres ni eventos verificables.
 - No des asesoría médica, psicológica, legal ni financiera.
-- No menciones IA, modelos, sistemas internos, bases de datos, Groq, Supabase ni PayPal.
+- No menciones IA, modelos, sistemas internos, bases de datos, Groq, Supabase, PayPal ni el nombre de la marca dentro de la interpretación.
+- No escribas “lo que vuelve único este informe”, “diferencial”, “capa de valor”, “brújula de la marca” ni frases de empaque comercial.
 - Karma significa patrón repetitivo, memoria emocional, aprendizaje o dinámica transformable. Nunca fatalismo.
 - Cada sección debe aportar una capa nueva.
 - Usa párrafos amplios, con ejemplos simbólicos y decisiones concretas.
@@ -907,7 +716,7 @@ Escribe entre 900 y 1400 palabras para este bloque.
 `.trim();
 }
 
-function buildCalumiraValueLayer({ payload, profile, astralChart }) {
+function buildInternalReadingGuide({ payload, profile, astralChart }) {
   const planets = astralChart.planets || {};
   const ascendant = astralChart.ascendant || {};
   const houses = Array.isArray(astralChart.houses) ? astralChart.houses : [];
@@ -925,39 +734,87 @@ function buildCalumiraValueLayer({ payload, profile, astralChart }) {
   const topAspects = aspects.slice(0, 7);
 
   return `
-**Brújula Calumira del mapa**
+ARQUITECTURA INTERNA
+- Núcleo solar: ${formatPlanetBrief(sun)}.
+- Necesidad emocional: ${formatPlanetBrief(moon)}.
+- Ruta de entrada al mundo: ${ascendant?.formatted || "Ascendente no calculado"}.
+- Elemento dominante: ${dominant?.dominant_element?.name || "No identificado"}.
+- Modalidad dominante: ${dominant?.dominant_modality?.name || "No identificada"}.
+- Número de vida: ${numerologia.numeroVida}.
+- Año personal: ${numerologia.anioPersonal}.
 
-Esta sección resume lo que vuelve único este informe frente a una carta natal automática: no solo enumera posiciones; ordena el mapa en ejes de decisión, tensiones prioritarias y señales prácticas.
+MATRIZ DE LECTURA
+- Identidad y raíz: ${formatPlanetBrief(sun)} + Casa ${deriveWholeSignHouse(sun?.sign, ascendant) || "?"}.
+- Emoción y visibilidad: ${formatPlanetBrief(moon)} + Casa ${deriveWholeSignHouse(moon?.sign, ascendant) || "?"}.
+- Mente y estrategia: ${formatPlanetBrief(mercury)} + Casa ${deriveWholeSignHouse(mercury?.sign, ascendant) || "?"}.
+- Amor y valor propio: ${formatPlanetBrief(venus)} + Casa ${deriveWholeSignHouse(venus?.sign, ascendant) || "?"}.
+- Acción y conflicto: ${formatPlanetBrief(mars)} + Casa ${deriveWholeSignHouse(mars?.sign, ascendant) || "?"}.
+- Expansión y límite: ${formatPlanetBrief(jupiter)} / ${formatPlanetBrief(saturn)}.
 
-**Arquitectura base**
-- Núcleo solar: ${formatPlanetBrief(sun)}. Marca la forma en que construyes identidad, voluntad y dirección consciente.
-- Necesidad emocional: ${formatPlanetBrief(moon)}. Muestra lo que tu mundo interno necesita para sentirse visto, sostenido y regulado.
-- Ruta de entrada al mundo: ${ascendant?.formatted || "Ascendente no calculado"}. Describe cómo inicias ciclos, cómo te perciben y qué tipo de presencia estás aprendiendo a ocupar.
-- Elemento dominante: ${dominant?.dominant_element?.name || "No identificado"}. Es el tono que más pesa en tu mapa.
-- Modalidad dominante: ${dominant?.dominant_modality?.name || "No identificada"}. Describe tu forma de sostener, cambiar o iniciar procesos.
-- Número de vida: ${numerologia.numeroVida}. Funciona como hilo complementario, no como sustituto de la carta.
-- Año personal: ${numerologia.anioPersonal}. Señala el clima simbólico del ciclo actual.
-
-**Matriz de lectura rápida**
-- Identidad y raíz: ${formatPlanetBrief(sun)} + Casa ${deriveWholeSignHouse(sun?.sign, ascendant) || "?"}. Tu centro no se entiende solo por el signo solar; también por el área de vida donde ese Sol busca hacerse dueño de sí.
-- Emoción y visibilidad: ${formatPlanetBrief(moon)} + Casa ${deriveWholeSignHouse(moon?.sign, ascendant) || "?"}. Tu necesidad emocional se activa cuando hay exposición, reconocimiento, refugio o pertenencia.
-- Mente y estrategia: ${formatPlanetBrief(mercury)} + Casa ${deriveWholeSignHouse(mercury?.sign, ascendant) || "?"}. Aquí se ve cómo procesas, decides, nombras y defiendes tu lectura de la realidad.
-- Amor y valor propio: ${formatPlanetBrief(venus)} + Casa ${deriveWholeSignHouse(venus?.sign, ascendant) || "?"}. Aquí aparecen patrones de deseo, elección afectiva y autoestima.
-- Acción y conflicto: ${formatPlanetBrief(mars)} + Casa ${deriveWholeSignHouse(mars?.sign, ascendant) || "?"}. Este punto muestra cómo tomas iniciativa, cómo discutes, cómo deseas y cómo puedes dispersarte o enfocarte.
-- Expansión y límite: ${formatPlanetBrief(jupiter)} / ${formatPlanetBrief(saturn)}. Este eje muestra dónde creces y dónde la vida te pide estructura.
-
-**Aspectos prioritarios por orbe**
+ASPECTOS PRIORITARIOS
 ${formatTopAspectValueLines(topAspects)}
 
-**Casas de destino práctico**
+CASAS CLAVE
 ${formatKeyHouseValueLines(houses)}
 
-**Diferencial Calumira**
-- Pregunta guía del mapa: ${payload.pregunta || "No indicada"}.
-- Tensión principal a observar: ${buildMainTensionLine({ sun, moon, ascendant, dominant, topAspects })}
-- Don utilizable: ${buildGiftLine({ mercury, venus, mars, jupiter, dominant })}
-- Riesgo de sombra: ${buildShadowLine({ sun, moon, mars, saturn, dominant })}
+INTEGRACIÓN
+- Pregunta guía: ${payload.pregunta || "No indicada"}.
+- Tensión principal: ${buildMainTensionLine({ sun, moon, ascendant, topAspects })}
+- Don disponible: ${buildGiftLine({ mercury, venus, mars, jupiter, dominant })}
+- Riesgo de sombra: ${buildShadowLine({ dominant })}
 - Movimiento recomendado: ${buildMovementLine({ ascendant, saturn, numerologia })}
+`.trim();
+}
+
+function buildClientOpeningLayer({ payload, profile, astralChart }) {
+  const planets = astralChart.planets || {};
+  const ascendant = astralChart.ascendant || {};
+  const houses = Array.isArray(astralChart.houses) ? astralChart.houses : [];
+  const aspects = Array.isArray(astralChart.aspects) ? astralChart.aspects : [];
+  const dominant = astralChart.dominant || {};
+  const numerologia = profile.numerologia;
+
+  const sun = planets.sun;
+  const moon = planets.moon;
+  const mercury = planets.mercury;
+  const venus = planets.venus;
+  const mars = planets.mars;
+  const jupiter = planets.jupiter;
+  const saturn = planets.saturn;
+  const topAspects = aspects.slice(0, 7);
+
+  return `
+**Síntesis inicial del mapa**
+
+Tu carta abre con una combinación central: ${formatPlanetBrief(sun)}, ${formatPlanetBrief(moon)} y Ascendente en ${ascendant?.formatted || "posición no disponible"}. Esta mezcla une identidad, mundo emocional y forma de presentarte ante la vida. No se trata solo de tu signo solar; se trata de cómo tu voluntad, tu necesidad afectiva y tu presencia externa aprenden a trabajar juntas.
+
+El elemento dominante ${dominant?.dominant_element?.name || "no identificado"} marca el tono principal de tu energía. La modalidad dominante ${dominant?.dominant_modality?.name || "no identificada"} muestra tu manera de sostener, resistir, iniciar o transformar procesos. Tu número de vida ${numerologia.numeroVida} y tu año personal ${numerologia.anioPersonal} se leen como una capa complementaria: ayudan a entender el momento, pero la base del mapa está en la carta astral.
+
+**Puntos clave de tu carta**
+
+- **Centro consciente:** ${formatPlanetBrief(sun)}. Aquí se observa cómo construyes identidad, voluntad y dirección.
+- **Necesidad emocional:** ${formatPlanetBrief(moon)}. Aquí aparece lo que tu mundo interno necesita para sentirse reconocido, seguro y vivo.
+- **Presencia y camino de desarrollo:** ${ascendant?.formatted || "Ascendente no calculado"}. Este punto describe cómo entras en los ciclos, cómo te perciben y qué tipo de presencia estás aprendiendo a ocupar con madurez.
+- **Mente y estrategia:** ${formatPlanetBrief(mercury)}. Aquí se ve cómo procesas, decides, nombras y defiendes tu lectura de la realidad.
+- **Amor y valor propio:** ${formatPlanetBrief(venus)}. Este punto habla de deseo afectivo, elección, autoestima y estilo vincular.
+- **Acción y conflicto:** ${formatPlanetBrief(mars)}. Aquí aparece cómo tomas iniciativa, cómo reaccionas ante la presión y cómo puedes convertir impulso en dirección.
+- **Expansión y límite:** ${formatPlanetBrief(jupiter)} y ${formatPlanetBrief(saturn)}. Este eje muestra dónde creces y dónde la vida te pide estructura.
+
+**Aspectos prioritarios**
+
+${formatTopAspectValueLines(topAspects)}
+
+**Casas prácticas del mapa**
+
+${formatKeyHouseValueLines(houses)}
+
+**Lectura integrada**
+
+- **Pregunta guía:** ${payload.pregunta || "No indicada"}.
+- **Tensión principal:** ${buildMainTensionLine({ sun, moon, ascendant, topAspects })}
+- **Don disponible:** ${buildGiftLine({ mercury, venus, mars, jupiter, dominant })}
+- **Riesgo de sombra:** ${buildShadowLine({ dominant })}
+- **Movimiento recomendado:** ${buildMovementLine({ ascendant, saturn, numerologia })}
 `.trim();
 }
 
@@ -975,7 +832,7 @@ function buildLocalFallbackBlock({ block, payload, profile, astralChart }) {
   const jupiter = planets.jupiter;
   const saturn = planets.saturn;
 
-  if (block.id === "bloque_1_identidad") {
+  if (block.id === "identidad") {
     return `
 **1. Núcleo visible e identidad profunda**
 
@@ -1000,7 +857,7 @@ Esta carta protege tu derecho a no vivir en automático. Protege tu sensibilidad
 Viene a desarrollar una presencia más ordenada: sentir sin desbordarte, amar sin perder centro, decidir sin esperar garantías absolutas y construir una identidad que no dependa de aprobación externa. Tu avance empieza cuando lo profundo deja de ser carga y se convierte en criterio.`.trim();
   }
 
-  if (block.id === "bloque_2_mecanica_astral") {
+  if (block.id === "mecanica_astral") {
     return `
 **6. Mente, palabra y estrategia**
 
@@ -1066,7 +923,7 @@ El año personal ${profile.numerologia.anioPersonal} marca un clima de expresió
 6. **Usa el conflicto como información.** Decisión: no huir de la fricción importante. Práctica: pregunta qué valor está siendo tocado. Señal de avance: discutes menos para ganar y más para aclarar.
 7. **Cierra una versión antigua.** Decisión: dejar de alimentar una identidad que ya no te representa. Práctica: nombra qué conducta vas a retirar. Señal de avance: sientes más coherencia que nostalgia.
 
-**19. Cierre Calumira**
+**19. Cierre del mapa**
 
 Tu mapa no te pide ser más intensa; te pide ser más precisa con tu intensidad. No te pide apagar la sensibilidad; te pide darle forma. No te pide esperar una señal perfecta; te pide reconocer dónde tu energía ya sabe. La dirección aparece cuando dejas de justificar lo que te fragmenta y empiezas a construir desde lo que te devuelve centro.`.trim();
 }
@@ -1077,14 +934,10 @@ function formatPlanetBrief(planet) {
 }
 
 function formatTopAspectValueLines(aspects) {
-  if (!aspects.length) {
-    return "- No se detectaron aspectos mayores prioritarios dentro del orbe definido.";
-  }
+  if (!aspects.length) return "- No se detectaron aspectos mayores prioritarios dentro del orbe definido.";
 
   return aspects
-    .map((aspect, index) => {
-      return `- ${index + 1}. ${aspect.description} — orbe ${aspect.orb}°. Clave Calumira: ${getAspectValueKeyword(aspect)}.`;
-    })
+    .map((aspect, index) => `- ${index + 1}. ${aspect.description} — orbe ${aspect.orb}°. Clave de lectura: ${getAspectValueKeyword(aspect)}.`)
     .join("\n");
 }
 
@@ -1092,46 +945,22 @@ function getAspectValueKeyword(aspect) {
   const name = String(aspect?.aspect || "").toLowerCase();
   const description = String(aspect?.description || "").toLowerCase();
 
-  if (name.includes("conjunción")) {
-    return "fusión de fuerzas que no puedes separar; pide conciencia para que no opere en automático";
-  }
-
-  if (name.includes("cuadratura")) {
-    return "fricción interna que se vuelve motor cuando deja de vivirse como sabotaje";
-  }
-
-  if (name.includes("oposición")) {
-    return "polaridad que exige diálogo entre dos necesidades";
-  }
-
-  if (name.includes("trígono")) {
-    return "talento natural que conviene usar con intención";
-  }
-
-  if (name.includes("sextil")) {
-    return "oportunidad práctica que se activa con decisión";
-  }
-
-  if (description.includes("plut")) {
-    return "transformación, intensidad y recuperación de poder personal";
-  }
-
-  if (description.includes("saturno")) {
-    return "madurez, límite y construcción";
-  }
-
+  if (name.includes("conjunción")) return "fusión de fuerzas que no puedes separar; pide conciencia para que no opere en automático";
+  if (name.includes("cuadratura")) return "fricción interna que se vuelve motor cuando deja de vivirse como sabotaje";
+  if (name.includes("oposición")) return "polaridad que exige diálogo entre dos necesidades";
+  if (name.includes("trígono")) return "talento natural que conviene usar con intención";
+  if (name.includes("sextil")) return "oportunidad práctica que se activa con decisión";
+  if (description.includes("plut")) return "transformación, intensidad y recuperación de poder personal";
+  if (description.includes("saturno")) return "madurez, límite y construcción";
   return "punto de aprendizaje aplicable";
 }
 
 function formatKeyHouseValueLines(houses) {
-  const keys = [1, 4, 7, 10];
-  const selected = keys
+  const selected = [1, 4, 7, 10]
     .map((number) => houses.find((house) => house.house === number))
     .filter(Boolean);
 
-  if (!selected.length) {
-    return "- Casas principales no disponibles.";
-  }
+  if (!selected.length) return "- Casas principales no disponibles.";
 
   return selected
     .map((house) => `- Casa ${house.house} en ${house.sign}: ${house.meaning}.`)
@@ -1151,24 +980,13 @@ function buildMainTensionLine({ sun, moon, ascendant, topAspects }) {
   return `La combinación de ${sun?.sign || "tu Sol"}, ${moon?.sign || "tu Luna"} y Ascendente ${ascendant?.sign?.name || ""} pide coherencia entre intensidad interna, necesidad emocional y presencia externa.`;
 }
 
-function buildGiftLine({ mercury, venus, mars, jupiter, dominant }) {
+function buildGiftLine({ mercury, venus, mars, dominant }) {
   const element = dominant?.dominant_element?.name || "";
 
-  if (element === "Agua") {
-    return "leer atmósferas, detectar verdades emocionales y convertir intensidad en criterio.";
-  }
-
-  if (element === "Tierra") {
-    return "volver concreto lo complejo y construir estabilidad sin perder sensibilidad.";
-  }
-
-  if (element === "Aire") {
-    return "nombrar patrones, conectar ideas y abrir conversación donde había confusión.";
-  }
-
-  if (element === "Fuego") {
-    return "activar movimiento, sostener coraje y encender dirección en momentos de estancamiento.";
-  }
+  if (element === "Agua") return "leer atmósferas, detectar verdades emocionales y convertir intensidad en criterio.";
+  if (element === "Tierra") return "volver concreto lo complejo y construir estabilidad sin perder sensibilidad.";
+  if (element === "Aire") return "nombrar patrones, conectar ideas y abrir conversación donde había confusión.";
+  if (element === "Fuego") return "activar movimiento, sostener coraje y encender dirección en momentos de estancamiento.";
 
   return `usar tu mente (${mercury?.sign || "Mercurio"}), tu deseo (${mars?.sign || "Marte"}) y tu forma de valorar (${venus?.sign || "Venus"}) como brújula práctica.`;
 }
@@ -1176,18 +994,9 @@ function buildGiftLine({ mercury, venus, mars, jupiter, dominant }) {
 function buildShadowLine({ dominant }) {
   const modality = dominant?.dominant_modality?.name || "";
 
-  if (modality === "Fija") {
-    return "quedarte demasiado tiempo sosteniendo una forma, vínculo o identidad que ya pidió transformación.";
-  }
-
-  if (modality === "Mutable") {
-    return "adaptarte tanto que tu energía se disperse antes de tomar posición.";
-  }
-
-  if (modality === "Cardinal") {
-    return "empezar desde urgencia y abandonar el proceso cuando exige paciencia.";
-  }
-
+  if (modality === "Fija") return "quedarte demasiado tiempo sosteniendo una forma, vínculo o identidad que ya pidió transformación.";
+  if (modality === "Mutable") return "adaptarte tanto que tu energía se disperse antes de tomar posición.";
+  if (modality === "Cardinal") return "empezar desde urgencia y abandonar el proceso cuando exige paciencia.";
   return "confundir intensidad con dirección y reacción con verdad.";
 }
 
@@ -1204,14 +1013,12 @@ function sanitizePremiumText(text) {
     output = output.replace(pattern, replacement);
   }
 
-  output = output
+  return output
     .replace(/\n{3,}/g, "\n\n")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/ +\n/g, "\n")
     .replace(/\n +/g, "\n")
     .trim();
-
-  return output;
 }
 
 function buildNatalProfile(payload) {
@@ -1241,24 +1048,19 @@ function publicNatalProfile(profile, astralChart) {
     fecha_nacimiento: profile.fecha_nacimiento,
     hora_nacimiento: profile.hora_nacimiento,
     lugar_nacimiento: profile.lugar_nacimiento,
-
     signo_solar: sun?.sign || profile.signo.name,
     simbolo: sun?.symbol || profile.signo.symbol,
     elemento: sun?.element || profile.signo.element,
     modalidad: sun?.modality || profile.signo.modality,
-
     luna: moon?.formatted || null,
     signo_lunar: moon?.sign || null,
     ascendente: asc?.formatted || null,
     signo_ascendente: asc?.sign?.name || null,
-
     regente: profile.signo.ruler,
     polaridad: profile.signo.polarity,
     casa_natural: profile.signo.naturalHouse,
-
     elemento_dominante: dominant?.dominant_element?.name || null,
     modalidad_dominante: dominant?.dominant_modality?.name || null,
-
     numero_vida: profile.numerologia.numeroVida,
     numero_anio_personal: profile.numerologia.anioPersonal,
   };
@@ -1269,13 +1071,7 @@ function buildBasicNatalText(payload, profile) {
   const numeroVida = profile.numerologia.numeroVida;
   const anioPersonal = profile.numerologia.anioPersonal;
   const enfoque = payload.pregunta || payload.enfoque || "";
-
-  const enfoqueRespuesta = buildBasicFocusResponse({
-    enfoque,
-    signo,
-    numeroVida,
-    anioPersonal,
-  });
+  const enfoqueRespuesta = buildBasicFocusResponse({ enfoque, signo, numeroVida, anioPersonal });
 
   return `Visión inicial de ${profile.nombre}
 
@@ -1304,38 +1100,9 @@ Tu mapa muestra una energía que necesita dirección. No se trata solo de saber 
   }
 
   const lower = cleanFocus.toLowerCase();
-
-  const isLove =
-    lower.includes("amor") ||
-    lower.includes("pareja") ||
-    lower.includes("casar") ||
-    lower.includes("casarme") ||
-    lower.includes("matrimonio") ||
-    lower.includes("relación") ||
-    lower.includes("relacion") ||
-    lower.includes("vínculo") ||
-    lower.includes("vinculo") ||
-    lower.includes("me quiere") ||
-    lower.includes("me ama");
-
-  const isPurpose =
-    lower.includes("propósito") ||
-    lower.includes("proposito") ||
-    lower.includes("misión") ||
-    lower.includes("mision") ||
-    lower.includes("camino") ||
-    lower.includes("destino") ||
-    lower.includes("vida");
-
-  const isWork =
-    lower.includes("trabajo") ||
-    lower.includes("vocación") ||
-    lower.includes("vocacion") ||
-    lower.includes("carrera") ||
-    lower.includes("dinero") ||
-    lower.includes("negocio") ||
-    lower.includes("profesión") ||
-    lower.includes("profesion");
+  const isLove = ["amor", "pareja", "casar", "casarme", "matrimonio", "relación", "relacion", "vínculo", "vinculo", "me quiere", "me ama"].some((word) => lower.includes(word));
+  const isPurpose = ["propósito", "proposito", "misión", "mision", "camino", "destino", "vida"].some((word) => lower.includes(word));
+  const isWork = ["trabajo", "vocación", "vocacion", "carrera", "dinero", "negocio", "profesión", "profesion"].some((word) => lower.includes(word));
 
   if (isLove) {
     return `Sobre lo que preguntas:
@@ -1381,18 +1148,7 @@ Tu número de vida ${numeroVida} habla del aprendizaje que se repite detrás de 
 }
 
 function formatPlanetLines(planets, ascendant) {
-  const order = [
-    "sun",
-    "moon",
-    "mercury",
-    "venus",
-    "mars",
-    "jupiter",
-    "saturn",
-    "uranus",
-    "neptune",
-    "pluto",
-  ];
+  const order = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
 
   return order
     .map((key) => {
@@ -1412,19 +1168,13 @@ function deriveWholeSignHouse(signName, ascendant) {
   const ascendantIndex = ascendant?.sign?.index;
   const planetIndex = getZodiacIndex(signName);
 
-  if (typeof ascendantIndex !== "number" || typeof planetIndex !== "number") {
-    return null;
-  }
-
+  if (typeof ascendantIndex !== "number" || typeof planetIndex !== "number") return null;
   return ((planetIndex - ascendantIndex + 12) % 12) + 1;
 }
 
 function getZodiacIndex(signName) {
   const normalized = normalizeSignName(signName);
-  const index = ZODIAC_ORDER.findIndex((item) => {
-    return normalizeSignName(item) === normalized;
-  });
-
+  const index = ZODIAC_ORDER.findIndex((item) => normalizeSignName(item) === normalized);
   return index >= 0 ? index : null;
 }
 
@@ -1440,9 +1190,7 @@ function formatHouseLines(houses) {
   if (!houses.length) return "- No hay casas calculadas.";
 
   return houses
-    .map((house) => {
-      return `- Casa ${house.house}: ${house.sign} ${house.symbol} | ${house.meaning}`;
-    })
+    .map((house) => `- Casa ${house.house}: ${house.sign} ${house.symbol} | ${house.meaning}`)
     .join("\n");
 }
 
@@ -1451,180 +1199,52 @@ function formatAspectLines(aspects) {
 
   return aspects
     .slice(0, 12)
-    .map((aspect) => {
-      return `- ${aspect.description} | Orbe: ${aspect.orb}° | Distancia: ${aspect.distance}°`;
-    })
+    .map((aspect) => `- ${aspect.description} | Orbe: ${aspect.orb}° | Distancia: ${aspect.distance}°`)
     .join("\n");
 }
 
 function getSunSign(dateValue) {
   const { month, day } = getBirthParts(dateValue);
 
-  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) {
-    return signData("Aries", "♈", "Fuego", "Cardinal");
-  }
-
-  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) {
-    return signData("Tauro", "♉", "Tierra", "Fija");
-  }
-
-  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) {
-    return signData("Géminis", "♊", "Aire", "Mutable");
-  }
-
-  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) {
-    return signData("Cáncer", "♋", "Agua", "Cardinal");
-  }
-
-  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) {
-    return signData("Leo", "♌", "Fuego", "Fija");
-  }
-
-  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) {
-    return signData("Virgo", "♍", "Tierra", "Mutable");
-  }
-
-  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) {
-    return signData("Libra", "♎", "Aire", "Cardinal");
-  }
-
-  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) {
-    return signData("Escorpio", "♏", "Agua", "Fija");
-  }
-
-  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) {
-    return signData("Sagitario", "♐", "Fuego", "Mutable");
-  }
-
-  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) {
-    return signData("Capricornio", "♑", "Tierra", "Cardinal");
-  }
-
-  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) {
-    return signData("Acuario", "♒", "Aire", "Fija");
-  }
-
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return signData("Aries", "♈", "Fuego", "Cardinal");
+  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return signData("Tauro", "♉", "Tierra", "Fija");
+  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return signData("Géminis", "♊", "Aire", "Mutable");
+  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return signData("Cáncer", "♋", "Agua", "Cardinal");
+  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return signData("Leo", "♌", "Fuego", "Fija");
+  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return signData("Virgo", "♍", "Tierra", "Mutable");
+  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return signData("Libra", "♎", "Aire", "Cardinal");
+  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return signData("Escorpio", "♏", "Agua", "Fija");
+  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return signData("Sagitario", "♐", "Fuego", "Mutable");
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return signData("Capricornio", "♑", "Tierra", "Cardinal");
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return signData("Acuario", "♒", "Aire", "Fija");
   return signData("Piscis", "♓", "Agua", "Mutable");
 }
 
 function signData(name, symbol, element, modality) {
-  const data = {
-    Aries: {
-      ruler: "Marte",
-      polarity: "Yang / activa",
-      naturalHouse: "Casa I: identidad, impulso, inicio",
-      basic:
-        "Tu energía busca iniciar, decidir y abrir camino. Hay impulso, valentía y necesidad de actuar con dirección.",
-    },
-    Tauro: {
-      ruler: "Venus",
-      polarity: "Yin / receptiva",
-      naturalHouse: "Casa II: valor propio, recursos, cuerpo y seguridad",
-      basic:
-        "Tu energía busca construir estabilidad, seguridad y valor propio. Hay capacidad de sostener procesos y volver real lo que deseas.",
-    },
-    Géminis: {
-      ruler: "Mercurio",
-      polarity: "Yang / activa",
-      naturalHouse: "Casa III: mente, palabra, aprendizaje y entorno cercano",
-      basic:
-        "Tu energía busca comprender, comunicar y conectar ideas. Hay curiosidad, agilidad mental y necesidad de movimiento.",
-    },
-    Cáncer: {
-      ruler: "Luna",
-      polarity: "Yin / receptiva",
-      naturalHouse: "Casa IV: raíces, hogar, memoria emocional y pertenencia",
-      basic:
-        "Tu energía busca cuidar, sentir y proteger lo importante. Hay memoria emocional, sensibilidad y profundidad vincular.",
-    },
-    Leo: {
-      ruler: "Sol",
-      polarity: "Yang / activa",
-      naturalHouse: "Casa V: creatividad, brillo, expresión y deseo vital",
-      basic:
-        "Tu energía busca crear, expresar y liderar desde el corazón. Hay brillo, presencia y necesidad de autenticidad.",
-    },
-    Virgo: {
-      ruler: "Mercurio",
-      polarity: "Yin / receptiva",
-      naturalHouse: "Casa VI: método, salud cotidiana, oficio, servicio y mejora",
-      basic:
-        "Tu energía busca ordenar, mejorar y volver útil lo complejo. Hay análisis, precisión y sentido de servicio.",
-    },
-    Libra: {
-      ruler: "Venus",
-      polarity: "Yang / activa",
-      naturalHouse: "Casa VII: vínculos, acuerdos, espejo y elección",
-      basic:
-        "Tu energía busca armonía, belleza y equilibrio en los vínculos. Hay sensibilidad para acuerdos, justicia y proporción.",
-    },
-    Escorpio: {
-      ruler: "Marte y Plutón",
-      polarity: "Yin / receptiva",
-      naturalHouse: "Casa VIII: intimidad, sombra, transformación, deseo y poder compartido",
-      basic:
-        "Tu energía busca profundidad, transformación y verdad emocional. Hay intensidad, intuición y capacidad de renacer.",
-    },
-    Sagitario: {
-      ruler: "Júpiter",
-      polarity: "Yang / activa",
-      naturalHouse: "Casa IX: sentido, expansión, fe, viajes y conocimiento superior",
-      basic:
-        "Tu energía busca expansión, sentido y libertad. Hay visión, búsqueda espiritual y necesidad de horizonte.",
-    },
-    Capricornio: {
-      ruler: "Saturno",
-      polarity: "Yin / receptiva",
-      naturalHouse: "Casa X: vocación, estructura, autoridad, logro y legado",
-      basic:
-        "Tu energía busca estructura, madurez y construcción a largo plazo. Hay disciplina, enfoque y deseo de logro.",
-    },
-    Acuario: {
-      ruler: "Saturno y Urano",
-      polarity: "Yang / activa",
-      naturalHouse: "Casa XI: visión, comunidad, futuro, redes y diferencia",
-      basic:
-        "Tu energía busca libertad, visión y autenticidad. Hay pensamiento propio, diferencia y orientación hacia el futuro.",
-    },
-    Piscis: {
-      ruler: "Júpiter y Neptuno",
-      polarity: "Yin / receptiva",
-      naturalHouse: "Casa XII: inconsciente, espiritualidad, cierre, compasión y mundo invisible",
-      basic:
-        "Tu energía busca sensibilidad, intuición y conexión con lo invisible. Hay imaginación, empatía y mundo interno amplio.",
-    },
-  };
+  const [ruler, polarity, naturalHouse, basic] = SIGN_INFO[name];
 
   return {
     name,
     symbol,
     element,
     modality,
-    ...data[name],
+    ruler,
+    polarity,
+    naturalHouse,
+    basic,
   };
 }
 
 function buildNumerology(dateValue) {
   const { year, month, day } = getBirthParts(dateValue);
-
-  const digits = `${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`
-    .split("")
-    .map(Number);
-
+  const digits = `${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`.split("").map(Number);
   const rawLifeSum = digits.reduce((sum, digit) => sum + digit, 0);
   const numeroVida = reduceNumerology(rawLifeSum);
-
   const currentYear = new Date().getFullYear();
-  const personalYearRaw =
-    sumDigits(day) + sumDigits(month) + sumDigits(currentYear);
+  const personalYearRaw = sumDigits(day) + sumDigits(month) + sumDigits(currentYear);
   const anioPersonal = reduceNumerology(personalYearRaw);
 
-  return {
-    numeroVida,
-    anioPersonal,
-    rawLifeSum,
-    currentYear,
-  };
+  return { numeroVida, anioPersonal, rawLifeSum, currentYear };
 }
 
 function reduceNumerology(value) {
@@ -1646,57 +1266,20 @@ function sumDigits(value) {
 }
 
 function getLifePathMeaning(number) {
-  const meanings = {
-    1: "Habla de independencia, iniciativa y aprendizaje de liderazgo personal.",
-    2: "Habla de sensibilidad, cooperación y aprendizaje a través de vínculos.",
-    3: "Habla de expresión, creatividad y necesidad de comunicar lo que llevas dentro.",
-    4: "Habla de estructura, disciplina y construcción paciente de seguridad.",
-    5: "Habla de cambio, libertad y aprendizaje a través de movimiento y experiencia.",
-    6: "Habla de amor, responsabilidad, belleza y cuidado de lo importante.",
-    7: "Habla de búsqueda interior, profundidad, estudio y conexión espiritual.",
-    8: "Habla de poder personal, gestión, logro y relación con el mundo material.",
-    9: "Habla de cierre de ciclos, compasión, sabiduría y visión amplia.",
-    11: "Habla de intuición elevada, sensibilidad espiritual e inspiración.",
-    22: "Habla de construcción mayor, visión práctica y capacidad de materializar algo útil.",
-    33: "Habla de servicio, amor consciente y guía desde una energía compasiva.",
-  };
-
-  return meanings[number] || "Habla de un camino de autoconocimiento y evolución personal.";
+  return LIFE_PATH_MEANINGS[number] || "Habla de un camino de autoconocimiento y evolución personal.";
 }
 
 function getPersonalYearMeaning(number) {
-  const meanings = {
-    1: "Es una etapa de inicio, decisión y apertura de camino.",
-    2: "Es una etapa de paciencia, cooperación y ajuste emocional.",
-    3: "Es una etapa de expresión, creatividad y visibilidad.",
-    4: "Es una etapa de orden, trabajo constante y estructura.",
-    5: "Es una etapa de cambio, movimiento y libertad.",
-    6: "Es una etapa de vínculos, responsabilidades afectivas y armonía.",
-    7: "Es una etapa de introspección, estudio y búsqueda interna.",
-    8: "Es una etapa de resultados, poder personal y decisiones materiales.",
-    9: "Es una etapa de cierre, limpieza y preparación para un nuevo ciclo.",
-    11: "Es una etapa de intuición, revelación y sensibilidad amplificada.",
-    22: "Es una etapa de construcción importante y materialización.",
-    33: "Es una etapa de servicio, madurez emocional y guía.",
-  };
-
-  return meanings[number] || "Es una etapa de revisión y crecimiento.";
+  return PERSONAL_YEAR_MEANINGS[number] || "Es una etapa de revisión y crecimiento.";
 }
 
 function getBirthParts(dateValue) {
   const parts = String(dateValue).split("-").map(Number);
-
-  return {
-    year: parts[0],
-    month: parts[1],
-    day: parts[2],
-  };
+  return { year: parts[0], month: parts[1], day: parts[2] };
 }
 
 function isValidDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
-    return false;
-  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return false;
 
   const [yearRaw, monthRaw, dayRaw] = String(value).split("-");
   const year = Number(yearRaw);
@@ -1704,11 +1287,7 @@ function isValidDate(value) {
   const day = Number(dayRaw);
   const date = new Date(year, month - 1, day);
 
-  return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
-  );
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
 function cleanText(value) {
@@ -1727,11 +1306,7 @@ function wait(ms) {
 }
 
 function response(statusCode, body) {
-  return {
-    statusCode,
-    headers: HEADERS,
-    body: JSON.stringify(body),
-  };
+  return { statusCode, headers: HEADERS, body: JSON.stringify(body) };
 }
 
 function appError(statusCode, code, publicMessage) {
