@@ -481,8 +481,6 @@
       gap: 28px;
       padding: 34px 0;
       border-top: 1px solid rgba(216,177,111,.14);
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
 
     .reading-section:first-child {
@@ -519,6 +517,10 @@
 
     .section-body p {
       margin: 0 0 22px;
+    }
+
+    .section-body p:last-child {
+      margin-bottom: 0;
     }
 
     .section-body strong {
@@ -691,7 +693,7 @@
 
     @page {
       size: A4;
-      margin: 12mm;
+      margin: 10mm;
     }
 
     @media print {
@@ -742,7 +744,7 @@
 
       .report-cover {
         min-height: auto !important;
-        padding: 16mm 8mm 12mm !important;
+        padding: 14mm 7mm 10mm !important;
         page-break-after: always;
         break-after: page;
         background: #fff !important;
@@ -752,6 +754,143 @@
       .report-cover::after {
         inset: 4mm !important;
         border-color: #e4d8c5 !important;
+      }
+
+      .cover-glyphs {
+        margin-bottom: 7mm !important;
+      }
+
+      .cover-title {
+        margin: 6mm auto 5mm !important;
+      }
+
+      .cover-signature {
+        margin: 10mm auto 8mm !important;
+      }
+
+      .cover-grid,
+      .report-card-grid {
+        gap: 4mm !important;
+        margin-top: 7mm !important;
+      }
+
+      .data-card,
+      .visual-card,
+      .axis-card,
+      .psyche-card,
+      .knot-card,
+      .house-card,
+      .integration-card {
+        background: #fff !important;
+        border-color: #e0d7c8 !important;
+        padding: 4mm !important;
+        border-radius: 4mm !important;
+      }
+
+      .data-card {
+        min-height: 22mm !important;
+      }
+
+      .visual-card {
+        min-height: 28mm !important;
+      }
+
+      .visual-card::after {
+        display: none !important;
+      }
+
+      .visual-spread {
+        padding: 8mm 4mm 3mm !important;
+        background: #fff !important;
+        border-top: none !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .spread-header {
+        margin-bottom: 6mm !important;
+      }
+
+      .module-title {
+        margin: 8mm 0 4mm !important;
+      }
+
+      .axis-grid,
+      .psyche-grid,
+      .knot-grid,
+      .house-grid {
+        gap: 4mm !important;
+      }
+
+      .report-body {
+        padding: 2mm 4mm 0 !important;
+      }
+
+      .reading-section {
+        grid-template-columns: 13mm 1fr !important;
+        gap: 5mm !important;
+        padding: 6mm 0 !important;
+        border-top: 1px solid #e4d8c5 !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+
+      .section-number {
+        width: 11mm !important;
+        height: 11mm !important;
+        font-size: 1rem !important;
+        border-color: #d5c4a9 !important;
+        background: #fff !important;
+      }
+
+      .section-content h3 {
+        margin-bottom: 4mm !important;
+        font-size: 1.7rem !important;
+      }
+
+      .section-body {
+        font-size: .94rem !important;
+        line-height: 1.62 !important;
+      }
+
+      .section-body p {
+        margin-bottom: 3.2mm !important;
+      }
+
+      .section-body p:last-child {
+        margin-bottom: 0 !important;
+      }
+
+      .special-section {
+        background: #fffaf1 !important;
+        margin-left: -2mm !important;
+        margin-right: -2mm !important;
+        padding-left: 2mm !important;
+        padding-right: 2mm !important;
+        border-radius: 3mm !important;
+      }
+
+      .integration-list {
+        gap: 3mm !important;
+      }
+
+      .integration-card {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        padding-left: 14mm !important;
+      }
+
+      .integration-card .integration-number {
+        left: 4mm !important;
+        top: 4mm !important;
+        width: 7mm !important;
+        height: 7mm !important;
+        font-size: .85rem !important;
+      }
+
+      .integration-card p {
+        font-size: .88rem !important;
+        line-height: 1.5 !important;
       }
 
       .cover-glyphs,
@@ -794,56 +933,10 @@
         color: #222 !important;
       }
 
-      .cover-signature,
-      .data-card,
-      .visual-card,
-      .axis-card,
-      .psyche-card,
-      .knot-card,
-      .house-card,
-      .integration-card {
+      .report-seal {
+        width: 20mm !important;
+        height: 20mm !important;
         background: #fff !important;
-        border-color: #e0d7c8 !important;
-      }
-
-      .visual-spread {
-        padding: 10mm 4mm 4mm !important;
-        background: #fff !important;
-        border-top: none !important;
-        page-break-after: auto;
-        break-after: auto;
-      }
-
-      .report-body {
-        padding: 4mm !important;
-      }
-
-      .reading-section {
-        grid-template-columns: 16mm 1fr !important;
-        gap: 6mm !important;
-        padding: 9mm 0 !important;
-        border-top: 1px solid #e4d8c5 !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-
-      .section-number {
-        border-color: #d5c4a9 !important;
-        background: #fff !important;
-      }
-
-      .special-section {
-        background: #fffaf1 !important;
-      }
-
-      .integration-card {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-
-      .integration-card p {
-        font-size: .95rem !important;
-        line-height: 1.68 !important;
       }
     }
   </style>
@@ -1780,6 +1873,8 @@
       .replace(/arquitectura simbólica/gi, "arquitectura del mapa")
       .replace(/Mapa psicológico simbólico/gi, "Mapa interior")
       .replace(/mapa psicológico simbólico/gi, "mapa interior")
+      .replace(/Mapa psicológico/gi, "Mapa interior")
+      .replace(/mapa psicológico/gi, "mapa interior")
       .replace(/Sombra simbólica/gi, "Sombra")
       .replace(/sombra simbólica/gi, "sombra")
       .replace(/defensa simbólica/gi, "defensa interna")
@@ -1792,6 +1887,10 @@
       .replace(/karma simbólico/gi, "patrones repetitivos")
       .replace(/psicología simbólica/gi, "mapa interior")
       .replace(/Psicología simbólica/gi, "Mapa interior")
+      .replace(/Fortalezas psicológicas del mapa/gi, "Fortalezas internas del mapa")
+      .replace(/fortalezas psicológicas del mapa/gi, "fortalezas internas del mapa")
+      .replace(/Fortalezas psicológicas/gi, "Fortalezas internas")
+      .replace(/fortalezas psicológicas/gi, "fortalezas internas")
       .replace(/Esta lectura integra astrología natal y mapa interior/gi, "Esta lectura integra astrología natal, mapa interior y arquetipos")
       .replace(/como lectura simbólica/gi, "como lectura profunda")
       .replace(/lectura simbólica de autoconocimiento/gi, "lectura profunda de autoconocimiento")
